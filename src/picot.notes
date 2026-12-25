@@ -1,0 +1,5463 @@
+# Notas de Come On! Picot. L nombre, C comentario, B cabecera, D datos, F anchura. Las monta work/notas/gen.py
+D 0x4000 0x4010 cabecera "AB", INIT en 0x4010 y, en 0x400F, una "Z": la marca con la que el arranque reconoce su propia ranura
+F 0x4000 2,w1,11,1
+B 0x4010 ===== ARRANQUE =====
+B 0x4010 Come On! Picot, de Pony Canyon (1986). La portada lo firman SATORU MIKI y HIROYUKI FUJIWARA. Jean recorre una torre de diez pisos con Picot, un bicho al que hay que llamar ("COME ON!") para que lo lleve, abra las cajas y pegue a los enemigos.
+B 0x4010 El programa sale de un compilador: parametros en A, E, C y HL, biblioteca al final (0xBF6E), saltos a la instruccion siguiente y variables con sitio fijo en 0xE000-0xED61. El arranque, de 0x4010 a 0x4138, es el de Alpha Roid byte a byte, menos la direccion de la interrupcion.
+L 0x4010 arranque INIT: la BIOS salta aqui
+C 0x4011 la pila, debajo de las variables de la BIOS
+C 0x4014 un salto a la instruccion siguiente
+L 0x4017 prepara_y_empieza
+C 0x4017 la segunda mitad del cartucho, a la vista
+C 0x401A y al juego, que no vuelve
+L 0x401D busca_cartucho Busca la ranura del cartucho, la pone tambien de 0x8000 a 0xBFFF y engancha la interrupcion
+C 0x401D desde la ranura 0
+L 0x401F mira_ranura
+C 0x4020 EXPTBL: que ranuras estan ampliadas
+C 0x4027 bit 7: esta lo esta
+C 0x402B si no, una sola lectura
+C 0x402D la marca de ranura ampliada, que piden RDSLT y ENASLT
+L 0x402F mira_subranura
+C 0x402F guarda la ranura que se prueba
+C 0x4030 el byte 0x400F de esa ranura
+C 0x4036 "Z": la marca en 0x400F; la lleva tambien Alpha Roid
+C 0x4038 encontrado
+C 0x403B la subranura siguiente
+C 0x403D hasta cuatro
+C 0x4041 fuera la marca
+C 0x4043 y la cuenta de subranuras
+L 0x4047 ranura_sin_ampliar
+C 0x4048 el mismo byte 0x400F
+C 0x404E la misma marca
+L 0x4053 ranura_siguiente
+C 0x4054 cuatro ranuras y se acabo
+C 0x4058 no ha aparecido: vuelve sin poner la segunda mitad ni enganchar la interrupcion, y el juego sigue igual
+L 0x405A cartucho_encontrado
+C 0x405C la pagina 2, de 0x8000 a 0xBFFF
+C 0x405F a la misma ranura del cartucho
+C 0x4062 H.TIMI: el gancho de la interrupcion
+C 0x4065 el codigo de RST 30h: llamar a otra ranura
+C 0x4067 sin que entre una interrupcion a medias
+C 0x406A detras del RST 30h va la ranura
+C 0x406C y la direccion: 0x4166
+C 0x4074 y un RET
+B 0x4079 ===== BIBLIOTECA: PANTALLA Y MANDO =====
+L 0x4079 espera_vdp Unos ciclos para que el VDP coja la direccion
+C 0x4079 dos cambios que se anulan: solo gastan tiempo
+L 0x407C pon_registro El valor A, en el registro E del VDP
+C 0x407C que no se cruce la interrupcion
+C 0x407D WRTVDP quiere el valor en B y el registro en C
+L 0x4084 pon_colores Letra A, fondo E y borde C
+C 0x4092 y los aplica, en SCREEN 2
+C 0x4097 SCREEN 2 en limpio
+L 0x409B pon_screen2 SCREEN 2 en limpio
+C 0x409B toda la VRAM
+C 0x409E 16 KB
+C 0x40A1 a cero
+C 0x40A3 DE bytes de valor C desde HL
+C 0x40B2 SCREEN 2
+C 0x40B7 y otra vez: tres rutinas de la BIOS para lo mismo
+L 0x40C1 lee_vram El byte HL de la VRAM, en A
+C 0x40C2 la direccion, byte bajo primero
+C 0x40C5 y el alto, sin el bit 6: para leer
+C 0x40C8 unos ciclos para que el VDP coja la direccion
+L 0x40CF escribe_vram E, en la direccion HL de la VRAM
+C 0x40D0 byte bajo
+C 0x40D4 el bit 6: para escribir
+C 0x40D8 unos ciclos para que el VDP coja la direccion
+L 0x40E0 rellena_vram DE bytes de valor C desde HL
+C 0x40E5 para escribir
+C 0x40E9 unos ciclos para que el VDP coja la direccion
+L 0x40EC sigue_rellenando
+C 0x40EF hasta que DE llegue a cero
+L 0x40F7 copia_a_vram BC bytes de HL (memoria) a DE (VRAM)
+C 0x40FC para escribir
+C 0x4100 unos ciclos para que el VDP coja la direccion
+L 0x4103 sigue_copiando
+C 0x4107 hasta que BC llegue a cero
+L 0x410F copia_de_vram BC bytes de HL (VRAM) a DE (memoria)
+C 0x4110 sin el bit 6: para leer
+C 0x4116 unos ciclos para que el VDP coja la direccion
+L 0x4119 sigue_leyendo
+C 0x411C hasta que BC llegue a cero
+L 0x4125 lee_direccion Hacia donde se empuja: mando 2, mando 1 o cursores; el primero que marque algo
+C 0x4125 el mando del puerto 2
+C 0x412C el del puerto 1
+C 0x4133 los cursores
+L 0x4139 lee_boton El boton: mando 2, mando 1 o la barra
+C 0x4139 el boton 1 del mando 2
+C 0x4140 el boton 1 del mando 1
+C 0x4147 la barra
+L 0x414D calla_psg El PSG, como al encender
+L 0x4151 escribe_psg E, en el registro A del PSG
+L 0x4155 lee_fila La fila A del teclado
+L 0x4159 ultima_tecla Vacia el almacen del teclado y se queda con la ultima tecla; 0 si no hay
+L 0x415A otra_tecla
+C 0x415B si queda alguna tecla
+C 0x4160 la saca
+L 0x4165 nada Un RET suelto: el juego lo llama una vez, en 0x4195
+L 0x4166 interrupcion Cincuenta o sesenta veces por segundo, llamada por H.TIMI
+C 0x416B cambia de tabla de sprites: asi se ven ocho por linea, parpadeando
+L 0x4174 abre_interrupciones
+L 0x4176 cierra_interrupciones
+D 0x4178 0x4181 cifras_del_mando Lo que marca el mando (0 a 8), con la cifra que ocupa esa direccion en un teclado numerico; las tres de abajo dan 5
+F 0x4178 9
+B 0x4181 ===== EL JUEGO ENTERO =====
+L 0x4181 juego
+C 0x4181 la pantalla, en limpio
+C 0x4184 toda la memoria del juego
+C 0x4186 de 0xE000 a 0xEFFF
+C 0x4189 a cero
+C 0x418C DE bytes de valor C desde HL
+C 0x418F la portada
+C 0x4192 y espera una tecla, o un rato largo
+C 0x4195 un RET suelto: el juego lo llama una vez, en 0x4195
+C 0x4198 lo primero, la demostracion
+C 0x419A si corre la demostracion: 1
+L 0x419D otra_partida
+C 0x41A0 el registro 1 del VDP
+C 0x41A2 con la pantalla apagada
+C 0x41A4 el valor A, en el registro E del VDP
+C 0x41A7 los dibujos y los sprites
+C 0x41AA las variables de una partida nueva
+C 0x41AD la lista de la demostracion
+C 0x41B0 el marcador
+C 0x41B3 calla el sonido
+C 0x41B6 la calle, delante de la torre
+C 0x41B9 el registro
+C 0x41BB y a encenderla
+C 0x41BD el valor A, en el registro E del VDP
+L 0x41C0 otra_sala
+C 0x41C0 Jean y Picot, en la puerta por la que entran
+C 0x41C3 juega hasta que pase algo: 3, cambio de sala; 4, sin vidas; 5, Marie; 6, corta la demostracion
+C 0x41C7 el PSG callado y los tres tonos abiertos
+C 0x41CA los bichos, fuera de la pantalla
+C 0x41CB con A = 1 pinta todos los bichos
+C 0x41CF si no es un cambio de sala, se ha acabado
+C 0x41D4 corre la pantalla a la sala nueva
+C 0x41D7 el numero de sala JX, o 0 en un piso
+C 0x41DA solo si es una sala JX
+C 0x41DE la reja de las JX 10 y 11
+C 0x41E1 y otra vuelta
+L 0x41E4 acaba_la_partida
+C 0x41E4 con 5 y con 6 no hay GAME OVER
+C 0x41E9 GAME OVER y espera una tecla: 0 si se ha apretado, 1 si no
+C 0x41EC asi que, sin tecla, vuelve la demostracion; con tecla, otra partida, sin pasar por la portada
+C 0x41EF y otra vuelta
+D 0x41F2 0x41FC txt_borra Diez espacios, en dos lineas: borran los letreros del centro del marcador
+F 0x41F2 5
+L 0x41FC partida_nueva
+C 0x41FC blanco
+C 0x41FE el color de "COME ON!": 0xF1
+C 0x4201 si corre la demostracion
+C 0x4204 en la demostracion, sin vidas de reserva
+C 0x420E jugando, dos
+C 0x4211 0 o 2: las vidas
+C 0x4212 guarda las vidas de reserva de Jean
+C 0x4215 la primera vida, a los 200 (20.000 en el marcador)
+C 0x4218 guarda los puntos de la proxima vida, en centenas
+C 0x421B media barra de Jean
+C 0x421D la fuerza de Jean, hasta 63: 0x20
+C 0x4220 96: nivel 2
+C 0x4223 guarda la fuerza de Picot, hasta 255
+C 0x4226 abajo del todo
+C 0x4228 la y de Jean, en cuartos de celda: 0x24
+C 0x422B a un paso de la puerta
+C 0x422D la x de Jean, en cuartos de celda: 4
+C 0x4233 guarda vueltas que le quedan a la cosa que esta en marcha
+C 0x4237 guarda el tercer bloque de la sala, o una especie
+C 0x423A guarda el segundo bloque de la sala, o una especie
+C 0x423D guarda cuantos bichos hay en la sala
+C 0x4243 guarda los puntos, en centenas
+C 0x4247 ninguna llave
+C 0x424A sin volar
+C 0x424D el marcador, sin cosa
+C 0x4250 empieza en la sala JX 1, que es la calle (en el marcador, 01-EX)
+C 0x4252 el numero de sala JX, o 0 en un piso: 1
+C 0x4255 el numero de sala JX
+C 0x4258 cuatro bytes por sala JX
+C 0x425A cuatro bytes por sala JX, de la 0 a la 11: el piso de la izquierda, el de la derecha, la sala JX de arriba y la de abajo
+C 0x425E guarda las cuatro salidas de la sala JX
+C 0x4261 sin cosa
+C 0x4263 el estado de la sala: 0x80
+C 0x4266 como si entrara por la izquierda
+C 0x4268 por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba: 1
+C 0x426B y las 160 salas, sin tocar
+C 0x4270 0xEB7B: el estado de cada una
+C 0x4273 DE bytes de valor C desde HL
+C 0x4276 con que
+C 0x427B las ocho llaves
+C 0x427E DE bytes de valor C desde HL
+C 0x4281 borra lo que quede de GAME OVER o YOU WIN
+C 0x4283 el color, en la pila
+C 0x4284 la fila
+C 0x4286 columna 13
+C 0x4288 de paso, lo que quede en la fila 1
+C 0x428B el texto HL, hasta el cero, en la fila C y la columna E
+C 0x428E fuera los parametros de la pila
+C 0x4292 la fila
+C 0x4294 y en la 2
+C 0x4299 el texto HL, hasta el cero, en la fila C y la columna E
+C 0x429C fuera los parametros de la pila
+L 0x429E coloca_a_los_dos Jean y Picot, junto a la puerta por la que han entrado, segun 0xE00C
+C 0x429E por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba
+C 0x42A2 0xFF, 0 o 1: por un lado
+C 0x42A7 por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba
+C 0x42AB arriba o abajo
+C 0x42B0 al bajar, Jean sale a la izquierda del hueco
+C 0x42B2 la x de Jean, en cuartos de celda: 0x20
+C 0x42B5 y Picot al lado
+C 0x42B7 la x de Picot: 0x1C
+L 0x42BD coloca_al_bajar
+C 0x42BF la x de Jean, en cuartos de celda: 0x14
+C 0x42C4 la x de Picot: 0x18
+L 0x42CA coloca_por_un_lado
+C 0x42CA por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba
+C 0x42D1 Jean pegado a la pared: es que ha salido empujando a Picot, y Picot va delante; si no, va detras
+L 0x42DC picot_en_la_pared
+L 0x42DE guarda_picot_por_la_izquierda
+C 0x42DE la x de Picot: 4
+L 0x42E4 coloca_por_la_derecha
+C 0x42E4 la x de Jean, en cuartos de celda
+C 0x42E7 mira si es otra cosa que 0x34
+L 0x42F1 picot_en_la_pared_derecha
+L 0x42F3 guarda_picot_por_la_derecha
+C 0x42F3 la x de Picot: 0x34
+L 0x42F6 mira_de_los_dos
+C 0x42F6 el bit 7: hacia la izquierda o hacia arriba
+C 0x42F9 el bit 7
+L 0x4303 mira_a_la_derecha
+L 0x4305 guarda_la_mira
+C 0x4305 hacia donde va Picot: 0x34 izquierda, 0x36 derecha: 0x36
+C 0x4308 la y de Jean, en cuartos de celda
+C 0x430B guarda la y de Picot
+C 0x430E el primer dibujo de estar quieto
+C 0x4311 guarda el dibujo de Jean
+C 0x4314 cayendo: si hay suelo, se queda de pie en la vuelta siguiente
+C 0x4316 el estado de Jean: 0x32
+C 0x431B hacia donde mira o cae Jean: 0x34
+C 0x4320 si Jean puede cambiar de estado (0, no): 1
+C 0x4323 y Picot igual
+C 0x4325 el estado de Picot: 0x32
+C 0x4328 el de Picot cayendo
+C 0x432B guarda el dibujo de Picot
+C 0x432F si Jean acaba de caer encima de Picot: a cero
+C 0x4332 vueltas que Picot anda por el empujon: a cero
+C 0x4335 vueltas que Picot lleva esperando: a cero
+C 0x4338 el paso de Picot: a cero
+C 0x433B si esta llamando a Picot: a cero
+C 0x433E si Picot rueda: a cero
+C 0x4341 vueltas que lleva Jean en ese estado: a cero
+L 0x4345 acaba_la_cosa Lo que hacia la cosa que estaba en marcha se acaba
+C 0x4345 si se estaba volando, hay que bajar
+C 0x434E el vuelo se ha acabado: Jean baja en cuanto quepa encima de Picot: 1
+L 0x4351 apaga_la_cosa
+C 0x4351 0xFF: borra el dibujo del marcador
+C 0x4353 el dibujo de la cosa en "ITEMS"
+C 0x4357 los bichos, a la mitad de velocidad: a cero
+C 0x435A Jean, sin que le hagan nada los bichos: a cero
+C 0x435D los bichos, sin perseguir a Jean: a cero
+B 0x4361 ===== UNA VUELTA DEL JUEGO =====
+L 0x4361 juega Juega en una sala hasta que pase algo, y vuelve con que ha pasado: 3, 4, 5 o 6
+C 0x4361 pinta a Jean
+C 0x4364 y a Picot
+C 0x4368 el boton: a cero
+C 0x436B hacia donde se empuja, con la cifra del teclado numerico: a cero
+L 0x436E vuelta Una vuelta: relojes, Jean, Picot, la cosa, la puerta, los bichos, el teclado y el mando
+C 0x436F una cuenta que nadie lee: a cero
+C 0x4372 si hay alguna cosa en marcha
+C 0x437A vueltas que le quedan a la cosa que esta en marcha
+C 0x437D una vuelta menos
+C 0x437E guarda vueltas que le quedan a la cosa que esta en marcha
+C 0x4386 se acaba
+L 0x4389 mira_el_vuelo
+C 0x4389 si se vuela: 1 bajando, 2 subiendo
+C 0x438C mira si es cero
+C 0x4390 el vuelo se ha acabado: Jean baja en cuanto quepa encima de Picot
+C 0x4393 mira si es cero
+C 0x4397 si Jean cabe encima de donde estaba Picot
+C 0x439E a caer
+C 0x43A0 el estado de Picot: 0x32
+C 0x43A3 y montado
+C 0x43A5 si Jean puede cambiar de estado (0, no): 0x30
+C 0x43A8 el estado de Jean: 0x30
+C 0x43AC si se vuela: 1 bajando, 2 subiendo: a cero
+L 0x43B2 esconde_a_picot
+C 0x43B2 0x64: fuera de la pantalla
+C 0x43B4 la y de Picot: 0x64
+C 0x43B7 la x de Picot: 0x64
+L 0x43BA mira_a_picot
+C 0x43BA la fuerza de Picot, hasta 255
+C 0x43C2 Picot sin fuerza: se acaba la partida, queden las vidas que queden
+L 0x43C5 mueve_a_jean
+C 0x43C5 el estado de Jean; 0 si se ha muerto del todo
+C 0x43CC le quedan vidas?
+C 0x43D3 no: GAME OVER
+L 0x43D6 gasta_una_vida
+C 0x43D6 vuelve a la puerta por la que entro
+C 0x43D9 guarda la x de Jean, en cuartos de celda
+C 0x43DC la y de Jean al entrar en la sala
+C 0x43DF guarda la y de Jean, en cuartos de celda
+C 0x43E2 las vidas de reserva de Jean
+C 0x43E5 una vida menos
+C 0x43E6 y la barra de Jean, llena
+C 0x43E8 A, con signo, a la fuerza de Jean
+C 0x43EB como si entrara otra vez en la sala
+L 0x43EE sigue_la_vuelta
+C 0x43EE mueve a Picot y recoge los rombos
+C 0x43F1 la cosa de la sala; 1 si era Marie
+C 0x43F8 5: ha ganado
+L 0x43FB mira_la_puerta
+C 0x43FB mira si sale de la sala
+C 0x4402 se apunta por donde entra en la siguiente, para volver ahi si muere
+C 0x4405 guarda la x de Jean al entrar en la sala
+C 0x4408 la y de Jean, en cuartos de celda
+C 0x440B guarda la y de Jean al entrar en la sala
+C 0x440E devuelve 3
+L 0x4411 mueve_bichos_y_espera
+C 0x4411 los bichos y las chispas
+C 0x4414 el sonido y la espera de la vuelta
+C 0x4417 la fila 5 del teclado: S, T, U, V, W, X, Y, Z
+C 0x4419 la fila A del teclado
+C 0x441C TRUCO: solo S y V apretadas
+C 0x4421 y ya se llevan las ocho llaves
+C 0x4423 las llaves que se llevan: 8
+L 0x4426 mira_la_s
+C 0x4426 la ultima tecla
+C 0x442A "S", en mayuscula: rendirse
+C 0x442F en la calle no vale
+C 0x4436 a caerse muerto
+C 0x4438 el estado de Jean: 0x3B
+C 0x443B sin fuerza
+C 0x443C la fuerza de Jean, hasta 63: a cero
+C 0x443F si Jean puede cambiar de estado (0, no): a cero
+L 0x4442 mira_e_y_f
+C 0x4442 la fila 3: C, D, E, F, G, H, I, J
+C 0x4444 la fila A del teclado
+C 0x4447 TRUCO: solo E y F apretadas
+C 0x444C 64 de fuerza para Jean, que ademas gana una vida si ya le sobraba
+C 0x444E A, con signo, a la fuerza de Jean
+C 0x4451 y 64 para Picot, en cada vuelta
+C 0x4453 A, con signo, a la fuerza de Picot
+L 0x4456 mira_la_pausa
+C 0x4457 BS, la tecla de borrar: pausa
+L 0x445C pausa Hasta que se apriete una tecla
+C 0x445C vacia el almacen del teclado y se queda con la ultima tecla
+C 0x445F guarda la ultima tecla
+C 0x4466 y otra vuelta
+L 0x4469 guarda_la_tecla
+C 0x4469 vacia el almacen del teclado y se queda con la ultima tecla
+C 0x446C guarda la ultima tecla
+L 0x446F mira_la_demostracion
+C 0x446F si corre la demostracion
+C 0x4472 mira si es cero
+C 0x4476 en la demostracion, una tecla
+C 0x447D o el mando
+L 0x4484 corta_la_demostracion
+C 0x4485 si corre la demostracion: a cero
+C 0x4488 6: fuera, y empieza una partida de verdad
+L 0x448B sigue_la_demostracion
+C 0x448B las teclas salen de la lista
+L 0x4491 lee_el_mando
+C 0x4491 hacia donde se empuja: mando 2, mando 1 o cursores
+C 0x4497 pasa la direccion a una cifra
+C 0x449C guarda hacia donde se empuja, con la cifra del teclado numerico
+C 0x449F el boton: mando 2, mando 1 o la barra
+C 0x44A2 guarda el boton
+L 0x44A5 cambia_de_estado
+C 0x44A5 hacia donde se empuja, con la cifra del teclado numerico
+C 0x44A8 mira si es cero
+C 0x44AC Jean esta a medio salto o cayendo: no hace caso
+C 0x44B3 hacia donde se empuja, con la cifra del teclado numerico
+C 0x44B6 "7", salto a la izquierda
+C 0x44BB hacia donde se empuja, con la cifra del teclado numerico
+C 0x44BE "9", salto a la derecha
+L 0x44C3 mira_el_techo
+C 0x44C3 la y de Jean, en cuartos de celda
+C 0x44C6 la y
+C 0x44C7 la x de Jean, en cuartos de celda
+C 0x44CA si tiene techo encima
+C 0x44CE si
+C 0x44D1 hacia donde se empuja, con la cifra del teclado numerico
+C 0x44D4 el salto se queda en andar: "7" pasa a "4" y "9" a "6"
+C 0x44D6 guarda hacia donde se empuja, con la cifra del teclado numerico
+L 0x44D9 pon_el_estado
+C 0x44D9 lo que se empuja es el estado nuevo de Jean
+C 0x44DC el estado de Jean
+C 0x44DF contra hacia donde se empuja, con la cifra del teclado numerico
+C 0x44E3 hacia donde se empuja, con la cifra del teclado numerico
+C 0x44E6 guarda el estado de Jean
+C 0x44E9 y empieza desde el primer paso
+C 0x44EA vueltas que lleva Jean en ese estado: a cero
+L 0x44ED mira_el_boton
+C 0x44ED el boton
+C 0x44F0 mira si es cero
+C 0x44F4 empujado hace un momento: no se le llama
+C 0x44FB pegado a Picot no hace falta llamarlo
+C 0x44FF si
+C 0x4502 en el nivel 1 Picot no hace caso
+C 0x4505 mira si es menos de 2
+C 0x450A si rueda, el boton lo para
+C 0x4511 deja de rodar
+C 0x4512 si Picot rueda: a cero
+C 0x4515 el paso de Picot: a cero
+C 0x4518 a mitad de un salto rodando
+C 0x451B mira si es otra cosa que 0x31
+C 0x4520 si no, sigue andando hacia donde iba
+C 0x4523 guarda el estado de Picot
+C 0x4526 y otra vuelta
+L 0x4529 llama_a_picot
+C 0x4529 si esta llamando a Picot
+C 0x452C mira si es cero
+C 0x4530 lo vuelve hacia Jean
+C 0x4533 "COME ON!"
+C 0x4535 si esta llamando a Picot: 1
+C 0x4538 y otra vuelta
+L 0x453B no_llama
+C 0x453C si esta llamando a Picot: a cero
+C 0x453F y otra vuelta
+D 0x4542 0x454B txt_come_on Lo que grita Jean, arriba a la izquierda
+F 0x4542 9
+B 0x454B ===== PICOT Y LOS ROMBOS =====
+L 0x454B mueve_a_picot Lo que hace Picot en una vuelta, y los rombos que pisa Jean
+C 0x454B volando?
+C 0x4552 los dos dibujos del vuelo se turnan
+C 0x4556 guarda el paso de Picot
+C 0x455E dos bytes por direccion
+C 0x455F nada y el resplandor
+C 0x4563 los dos bytes de la tabla, en HL
+C 0x4567 guarda el dibujo de Picot
+C 0x456A volando, los dos estan en el mismo sitio
+C 0x456D guarda la x de Picot
+C 0x4570 la y de Jean, en cuartos de celda
+C 0x4573 guarda la y de Picot
+C 0x4577 si esta llamando a Picot: a cero
+C 0x457A con el boton se sube
+C 0x4581 si estaba bajando
+C 0x4588 ni sube ni cae
+C 0x458B o cayendo
+L 0x4590 sube_volando
+C 0x4590 estado 0x33: hacia arriba
+C 0x4592 el estado de Jean: 0x33
+L 0x4595 apunta_que_sube
+C 0x4595 esta subiendo
+C 0x4597 si se vuela: 1 bajando, 2 subiendo: 2
+L 0x459D baja_volando
+C 0x459D esta bajando
+C 0x459F si se vuela: 1 bajando, 2 subiendo: 1
+C 0x45A2 el estado de Jean
+C 0x45A5 si subia
+C 0x45AA a caer
+C 0x45AC el estado de Jean: 0x32
+L 0x45AF pinta_y_sigue
+C 0x45AF los dos sprites de Picot, sus dibujos y los bloques que se mueven
+C 0x45B2 y los rombos
+L 0x45B5 anda_picot
+C 0x45B5 si esta llamando a Picot
+C 0x45B8 mira si es cero
+C 0x45BC el letrero parpadea: blanco y rojo
+C 0x45BF de 0xF1 a 0x81 y al reves
+C 0x45C1 guarda el color de "COME ON!"
+C 0x45C4 al llegar junto a Jean
+C 0x45C8 no
+C 0x45CB se acaba la llamada
+C 0x45CC si esta llamando a Picot: a cero
+C 0x45CF vueltas que Picot lleva esperando: a cero
+L 0x45D5 letrero_quieto
+C 0x45D7 el color de "COME ON!": 0xF1
+L 0x45DA pinta_el_letrero
+C 0x45DA el color va en la pila: es el cuarto parametro
+C 0x45DF arriba a la izquierda
+C 0x45E1 la columna
+C 0x45E3 lo que grita Jean, arriba a la izquierda
+C 0x45E6 el texto HL, hasta el cero, en la fila C y la columna E
+C 0x45E9 fuera los parametros de la pila
+C 0x45EA el estado de Jean
+C 0x45ED Jean lo esta empujando: no se mueve solo
+C 0x45F2 los dos sprites de Picot, sus dibujos y los bloques que se mueven
+C 0x45F6 vueltas que Picot lleva esperando: a cero
+L 0x45FC mira_el_empujon
+C 0x45FC vueltas que Picot anda por el empujon
+C 0x45FF mira si es cero
+C 0x4603 un paso de Picot
+C 0x4606 el estado de Picot
+C 0x4609 hacia donde se le ha empujado
+C 0x460C ha cambiado de direccion
+C 0x4610 sin aguante
+C 0x4611 vueltas que Picot anda por el empujon: a cero
+L 0x4617 gasta_el_empujon
+C 0x4617 vueltas que Picot anda por el empujon
+C 0x461A mira si es cero
+C 0x461E vueltas que Picot anda por el empujon
+C 0x4621 uno menos
+L 0x4622 sin_espera
+C 0x4623 vueltas que Picot lleva esperando: a cero
+L 0x4629 anda_suelto
+C 0x4629 si Jean acaba de caer encima de Picot
+C 0x462C mira si es cero
+C 0x4630 rodando no espera
+C 0x4637 cuanto espera entre paso y paso
+C 0x463A en el nivel 4 espera menos
+C 0x463F una vuelta mas en los demas
+L 0x4645 sin_paso_de_mas
+L 0x4648 compara_la_espera
+C 0x4649 a DE, para comparar
+C 0x464A vueltas que Picot lleva esperando
+C 0x464D lo que lleva esperando
+C 0x4650 le falta?
+L 0x4656 da_un_paso
+C 0x4656 un paso
+C 0x465A vueltas que Picot lleva esperando: a cero
+C 0x465D Jean va montado
+C 0x4660 mira si es otra cosa que 0x30
+C 0x4665 lo lleva encima
+C 0x466C no cabe: se queda de pie
+C 0x466E el estado de Jean: 0x35
+C 0x4672 vueltas que lleva Jean en ese estado: a cero
+L 0x4678 espera_otra_vuelta
+C 0x4678 vueltas que Picot lleva esperando
+C 0x467B uno mas
+L 0x467C mira_los_rombos
+C 0x467C coge el rombo que pise Jean
+B 0x4680 ===== BIBLIOTECA =====
+L 0x4680 rellena DE bytes de valor C desde HL
+C 0x4685 hasta que DE llegue a cero
+C 0x4687 y otra vuelta
+L 0x468A copia BC bytes de HL a DE
+C 0x4691 hasta que BC llegue a cero
+C 0x4692 y otra vuelta
+D 0x4695 0x46A4 hueco_de_arriba Las quince celdas del techo de una sala JX: 1, abierta. Son tres huecos: columnas 0 a 2, 5 a 7 y 12 a 14
+F 0x4695 15
+D 0x46A4 0x46B3 hueco_de_abajo Las quince del suelo: un hueco, columnas 7 a 10
+F 0x46A4 15
+D 0x46B3 0x46E3 salidas_ex Cuatro bytes por sala JX, de la 0 a la 11: el piso de la izquierda, el de la derecha, la sala JX de arriba y la de abajo. 255: no se sale
+F 0x46B3 4
+D 0x46E3 0x46F7 puertas_de_los_pisos La sala JX que hay a la izquierda y a la derecha de cada piso: la misma a los dos lados, asi que cada piso da la vuelta
+F 0x46E3 2
+B 0x46F7 ===== CAMBIO DE SALA =====
+L 0x46F7 mira_salida Mira si Jean sale por un lado, por arriba o por abajo. 0, no; si no, deja en 0xE00C por donde y en 0xE00D-0xE00E a donde
+C 0x46F7 la x de Jean, en cuartos de celda
+C 0x46FA la x del borde derecho
+L 0x4704 no_a_la_derecha
+L 0x4705 prueba_los_lados
+C 0x4705 E: 1 si esta en el borde derecho
+C 0x4706 las dos sirven solo para mirar si E es cero
+C 0x470B hacia donde se empuja, con la cifra del teclado numerico
+C 0x470E empujando hacia fuera
+L 0x4713 mira_la_izquierda
+C 0x4713 la x de Jean, en cuartos de celda
+C 0x4716 en el borde izquierdo
+C 0x471A hacia donde se empuja, con la cifra del teclado numerico
+C 0x471D empujando hacia fuera
+L 0x4722 mira_a_picot_en_el_borde
+C 0x4722 tambien se sale empujando a Picot hacia fuera
+C 0x4725 mira si es otra cosa que 0x38
+L 0x472F picot_no_a_la_derecha
+L 0x4730 prueba_a_picot
+C 0x4736 en el borde izquierdo
+L 0x473D mira_el_empujon_fuera
+C 0x473D el estado de Jean
+C 0x4740 empujandolo
+C 0x4745 vueltas que lleva Jean en ese estado
+C 0x4748 en el segundo paso del empujon
+L 0x474D sale_por_un_lado
+C 0x474D 1 a la derecha, 255 a la izquierda
+C 0x4750 guarda por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba
+C 0x4753 el numero de sala JX, o 0 en un piso
+C 0x4756 desde un piso?
+C 0x475A sala JX: el piso de ese lado
+C 0x475D las cuatro salidas de la sala JX
+C 0x4762 255: la calle no tiene nada a la izquierda
+C 0x4767 devuelve 0
+L 0x4769 entra_en_el_piso
+C 0x4769 el piso, de 0 a 9: a cero
+C 0x476D el numero de sala JX, o 0 en un piso: a cero
+C 0x4770 por la derecha se entra en la columna 0
+L 0x4779 entra_por_el_final
+C 0x4779 por la izquierda, en la 15
+L 0x477B guarda_la_columna
+C 0x477B la columna de la sala en el piso: 0x0F
+L 0x4781 sale_de_una_sala_del_piso
+C 0x4781 la columna de esta sala
+C 0x4787 el piso, de 0 a 9
+C 0x478A el piso
+C 0x478D 16 salas por piso
+C 0x4792 el estado de la sala que se deja
+C 0x4796 el estado de la sala
+C 0x4799 se guarda: lo cogido no vuelve
+C 0x479A por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba
+C 0x479D la columna de la sala en el piso
+C 0x47A0 una columna mas o menos
+C 0x47A1 guarda la columna de la sala en el piso
+C 0x47A4 se acaba el piso: a la sala JX
+C 0x47AC el piso
+C 0x47B2 dos bytes por piso
+C 0x47B4 la de ese lado
+C 0x47B9 guarda el numero de sala JX, o 0 en un piso
+L 0x47BF mira_abajo
+C 0x47BF la y de Jean, en cuartos de celda
+C 0x47C2 por debajo del suelo
+C 0x47C7 2: hacia abajo
+C 0x47C9 por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba: 2
+C 0x47CC las cuatro salidas de la sala JX
+C 0x47CF el cuarto byte de las salidas
+C 0x47D3 guarda el numero de sala JX, o 0 en un piso
+L 0x47D9 mira_arriba
+C 0x47D9 la y de Jean, en cuartos de celda
+C 0x47DC por encima del techo
+C 0x47E1 254: hacia arriba
+C 0x47E3 por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba: 0xFE
+C 0x47E6 las cuatro salidas de la sala JX
+C 0x47E9 el tercero
+C 0x47EC guarda el numero de sala JX, o 0 en un piso
+L 0x47F2 no_sale
+C 0x47F2 devuelve 0
+L 0x47F4 ha_salido
+C 0x47F4 devuelve 1
+L 0x47F7 corre_en_vertical Cambio entre dos salas JX: borra la que hay fila a fila mientras corre la pantalla
+C 0x47F7 30 bytes de pila, para una fila de caracteres
+C 0x47FA en la pila
+C 0x47FC por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba
+C 0x47FF hacia abajo o hacia arriba
+C 0x4804 la fila 10
+C 0x4806 la fila donde empieza el cambio: 0x0A
+C 0x4809 hasta la 1
+C 0x480B la fila donde acaba el cambio
+C 0x480F Jean, arriba
+C 0x4811 la y de Jean, en cuartos de celda: 8
+C 0x4814 la primera fila del campo
+C 0x4817 guarda la fila de caracteres a la que se copia
+C 0x481A dos filas mas alla
+C 0x481E guarda la fila de caracteres de la que se copia
+C 0x4823 de que fila a que fila se corre: 1
+C 0x4826 32: la fila siguiente
+C 0x4829 guarda una fila de caracteres mas o menos
+L 0x482F prepara_hacia_arriba
+C 0x4831 la fila donde empieza el cambio: 1
+C 0x4836 la fila donde acaba el cambio
+C 0x483A Jean, abajo
+C 0x483C la y de Jean, en cuartos de celda: 0x24
+C 0x483F la ultima fila del campo
+C 0x4842 guarda la fila de caracteres a la que se copia
+C 0x4845 dos filas antes
+C 0x4849 guarda la fila de caracteres de la que se copia
+C 0x484E de que fila a que fila se corre: 0xFF
+C 0x4851 menos 32
+C 0x4854 guarda una fila de caracteres mas o menos
+L 0x4857 vacia_las_rejas Las cuatro celdas de las rejas, sin nada
+L 0x4858 vacia_otra_reja
+C 0x4863 las celdas de las rejas
+C 0x486A el mapa de celdas: 16 por fila; con el bit 7, macizo
+C 0x486D su celda en el mapa
+C 0x486E hueco
+C 0x4871 y otra vuelta
+L 0x4874 empieza_por_la_fila
+C 0x4875 guarda la fila que se esta moviendo
+L 0x4878 corre_una_fila Mueve una fila de celdas del mapa y pinta sus caracteres
+C 0x4879 16 celdas por fila
+C 0x4880 la fila que se rellena
+C 0x4884 guarda donde se escribe en el mapa de celdas
+C 0x4889 la fila donde acaba el cambio
+C 0x488C la ultima sale del hueco del techo o del suelo
+C 0x4890 donde se escribe en el mapa de celdas
+L 0x4896 fila_del_borde
+C 0x4896 la fila donde empieza el cambio
+C 0x4899 de que fila a que fila se corre
+C 0x489C la de al lado
+C 0x489D por 16
+C 0x48A4 y de ahi se copia
+L 0x48A8 empieza_la_fila
+L 0x48AA otra_celda_de_la_fila
+C 0x48AB quince columnas
+C 0x48B1 guarda la columna que se esta moviendo
+C 0x48B5 guarda de donde se lee en el mapa de celdas
+C 0x48B8 la fila que se esta moviendo
+C 0x48BB la fila donde empieza el cambio
+C 0x48C0 es la fila del borde?
+C 0x48C4 por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba
+C 0x48C7 bajando, la salida de abajo
+C 0x48CC las cuatro salidas de la sala JX
+C 0x48CF el cuarto byte: si hay sala debajo
+C 0x48DA el hueco del suelo
+C 0x48E3 hueco
+L 0x48E8 borde_macizo_abajo
+L 0x48EC borde_por_arriba
+C 0x48EC las cuatro salidas de la sala JX
+C 0x48EF el tercero: si hay sala encima
+C 0x48F9 los huecos del techo
+L 0x4907 borde_macizo_arriba
+L 0x4908 pon_el_borde
+C 0x4908 1, hueco
+C 0x490C 0x3C: hueco
+L 0x4911 muro_del_borde
+C 0x4911 el bit 7: macizo
+L 0x4916 copia_la_celda
+C 0x4916 de donde se lee en el mapa de celdas
+L 0x491A guarda_la_celda
+C 0x491A donde se escribe en el mapa de celdas
+C 0x491E mira si es otra cosa que 0x3C
+C 0x4923 el caracter del hueco
+L 0x4928 celda_con_ladrillo
+C 0x4928 el del ladrillo
+L 0x492A pinta_la_celda
+C 0x492B guarda donde se escribe en el mapa de celdas
+C 0x492F dos caracteres por celda
+C 0x4930 la fila
+C 0x4931 la columna que se esta moviendo
+C 0x4935 la pinta
+C 0x493A donde se escribe en el mapa de celdas
+C 0x493E guarda donde se escribe en el mapa de celdas
+C 0x4941 de donde se lee en el mapa de celdas
+C 0x4945 y otra vuelta
+L 0x4948 corre_los_caracteres Y, menos en la ultima fila, corre las filas de caracteres que quedan
+C 0x4949 la fila donde empieza el cambio
+C 0x4950 diecinueve, contando la que sobra
+C 0x4952 las filas de caracteres que faltan por correr: 0x13
+C 0x4955 la fila de caracteres de la que se copia
+C 0x4958 guarda la fila de caracteres que se esta leyendo
+C 0x495B la fila de caracteres a la que se copia
+L 0x495E corre_otra_fila
+C 0x495E las filas de caracteres que faltan por correr
+C 0x4962 guarda las filas de caracteres que faltan por correr
+C 0x4966 ninguna fila mas
+C 0x4969 guarda la fila de caracteres que se esta escribiendo
+C 0x496C se guardan las dos direcciones
+C 0x496D la fila de caracteres que se esta leyendo
+C 0x4974 en la pila
+C 0x4976 treinta caracteres
+C 0x497B la lee de la VRAM a la pila
+C 0x497E la fila de caracteres que se esta escribiendo
+C 0x4988 en la pila
+C 0x4989 y la escribe en la de al lado
+C 0x498E una fila de caracteres mas o menos
+C 0x4993 la fila siguiente, hacia arriba o hacia abajo
+C 0x4998 y otra vuelta
+L 0x499B fila_de_celdas_siguiente
+C 0x499B la fila que se esta moviendo
+C 0x499E de que fila a que fila se corre
+C 0x49A2 guarda la fila que se esta moviendo
+C 0x49A5 y otra vuelta
+L 0x49A8 acaba_de_correr
+C 0x49A8 devuelve la pila
+C 0x49AB en la pila
+D 0x49AE 0x49BD planos_repetidos Que plano comun toca: por la columna (bits 0 y 2), mas el piso si la cifra baja del byte de la sala es 15
+F 0x49AE 15
+B 0x49BD ===== LEE LA SALA =====
+L 0x49BD busca_la_sala El plano de la sala: 0xE015 la direccion, 0xE00B su byte y 0xEC1B su estado
+C 0x49C0 el numero de sala, en el marcador
+C 0x49C3 el numero de sala JX, o 0 en un piso
+C 0x49C6 mira si es cero
+C 0x49CA las JX no se repiten ni se reflejan
+C 0x49CB el byte de la sala en la lista: a cero
+C 0x49CE todas las JX usan el mismo plano
+C 0x49D1 guarda el plano de la sala
+C 0x49D4 el ladrillo gris
+C 0x49D6 el bloque del suelo y del techo: 0x21
+C 0x49D9 el ladrillo de la sala: 0x21
+C 0x49DC el numero de sala JX, o 0 en un piso
+C 0x49E2 por 4
+C 0x49E4 cuatro bytes por sala JX, de la 0 a la 11: el piso de la izquierda, el de la derecha, la sala JX de arriba y la de abajo
+C 0x49E8 guarda las cuatro salidas de la sala JX
+C 0x49EB y sin bichos que quitar
+L 0x49EE sala_de_un_piso
+C 0x49EE la columna de la sala en el piso
+C 0x49F4 el piso, de 0 a 9
+C 0x49FA 16 por piso
+C 0x49FE mas la columna
+C 0x49FF la lista de las 160 salas
+C 0x4A03 el byte de la sala
+C 0x4A04 guarda el byte de la sala en la lista
+C 0x4A07 el byte de la sala en la lista
+C 0x4A0A el bit 6: un plano de los repetidos
+C 0x4A0F la columna de la sala en el piso
+C 0x4A12 la columna, bits 0 y 2
+C 0x4A15 el byte de la sala en la lista
+C 0x4A18 los cuatro bits bajos: que bicho la guarda
+C 0x4A1A 15, ninguno: y entonces el piso tambien cuenta
+L 0x4A23 suma_el_piso
+C 0x4A23 el piso, de 0 a 9
+L 0x4A26 busca_el_plano
+C 0x4A2A que plano del grupo
+C 0x4A2D a la tabla
+C 0x4A2E el byte de la sala en la lista
+C 0x4A31 los bits 4 y 5: uno de cuatro grupos de ocho
+C 0x4A36 mas el plano del grupo
+C 0x4A37 los repetidos van detras de los 80 propios
+L 0x4A3C plano_propio
+C 0x4A3C el byte de la sala en la lista
+C 0x4A3F los bits 0 a 2: cual de los ocho del piso
+C 0x4A42 el piso, de 0 a 9
+C 0x4A45 ocho por piso
+C 0x4A48 mas el que toque
+L 0x4A49 direccion_del_plano
+C 0x4A49 por 34 bytes
+C 0x4A4D por 2
+C 0x4A4F por 16
+C 0x4A53 por 34
+C 0x4A54 donde empiezan
+C 0x4A58 guarda el plano de la sala
+C 0x4A5B la columna de la sala en el piso
+C 0x4A61 el piso
+C 0x4A67 por 16
+C 0x4A6B y la columna
+C 0x4A6C el estado de la sala
+C 0x4A70 su estado
+C 0x4A71 guarda el estado de la sala
+C 0x4A74 el ladrillo de los pisos
+C 0x4A76 el ladrillo de la sala: 0x20
+C 0x4A7B el bloque del suelo y del techo: 0x21
+L 0x4A7E quita_los_bichos_viejos
+C 0x4A7F y los que hubiera, fuera
+L 0x4A83 lee_la_ficha Los cuatro primeros bytes del plano: los dos bloques, la cosa y su sitio
+C 0x4A83 el plano de la sala
+C 0x4A87 el segundo bloque, o una especie
+C 0x4A8A el plano de la sala
+C 0x4A8F el tercero
+C 0x4A92 el plano de la sala
+C 0x4A99 la columna de la cosa
+C 0x4A9B guarda la x de la cosa
+C 0x4A9E el bit 7 del byte de la sala: reflejada
+C 0x4AA1 el bit 7
+C 0x4AA6 la x de la cosa
+C 0x4AA9 catorce menos la columna
+C 0x4AAB menos la x de la cosa
+C 0x4AAC guarda la x de la cosa
+L 0x4AAF fila_de_la_cosa
+C 0x4AAF el plano de la sala
+C 0x4AB6 entre 16
+C 0x4ABA la fila
+C 0x4ABC guarda la y de la cosa
+C 0x4ABF la x de la cosa
+C 0x4AC2 la y de la cosa
+C 0x4AC5 16 celdas por fila
+C 0x4ACA guarda la celda de la cosa
+C 0x4ACD los dibujos de los bloques
+C 0x4AD0 el byte de la sala en la lista
+C 0x4AD3 una sala repetida
+C 0x4AD8 la celda de la cosa
+C 0x4ADB sin sitio, no hay guardian
+C 0x4ADF el byte de la sala en la lista
+C 0x4AE2 el bicho que la guarda
+L 0x4AE7 sin_guardian
+L 0x4AE9 guarda_el_guardian
+C 0x4AE9 la especie del guardian de la sala, o 15 si no lo hay: 0x0F
+L 0x4AED entra_en_la_sala Corre la pantalla y monta la sala nueva
+C 0x4AED 28 bytes de pila, para una fila de caracteres
+C 0x4AF0 en la pila
+C 0x4AF2 busca el plano
+C 0x4AF5 por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba
+C 0x4AF8 hacia la derecha?
+C 0x4AFD la columna de la sala nueva que toca: a cero
+C 0x4B00 la sala entra por la ultima columna
+C 0x4B02 la columna de la pantalla por donde entra: 0x0E
+C 0x4B05 la pantalla se corre a la izquierda
+C 0x4B08 guarda a donde se copia la pantalla
+C 0x4B0B dos caracteres
+C 0x4B0D guarda de donde se copia la pantalla
+L 0x4B13 mira_si_a_la_izquierda
+C 0x4B13 por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba
+C 0x4B16 hacia la izquierda?
+C 0x4B1A la sala entra por la primera columna
+C 0x4B1C la columna de la sala nueva que toca: 0x0E
+C 0x4B20 la columna de la pantalla por donde entra: a cero
+C 0x4B26 guarda de donde se copia la pantalla
+C 0x4B2B guarda a donde se copia la pantalla
+L 0x4B31 cambia_en_vertical
+C 0x4B31 cambio entre dos salas JX: borra la que hay fila a fila mientras corre la pantalla
+L 0x4B37 monta_la_sala
+C 0x4B37 los cuatro primeros bytes del plano: los dos bloques, la cosa y su sitio
+C 0x4B3A por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba
+C 0x4B3D cuatro cuartos de celda por columna
+C 0x4B41 guarda cuanto se corren Jean y Picot con la pantalla
+C 0x4B44 los dos van con la pantalla
+C 0x4B48 guarda la x de Jean, en cuartos de celda
+C 0x4B4B la x de Picot
+C 0x4B4F guarda la x de Picot
+C 0x4B53 cuantos bichos hay en la sala: a cero
+C 0x4B56 los bichos, desde el primero
+C 0x4B59 guarda el bicho que toca
+L 0x4B5C otra_columna Corre la pantalla una columna y pinta la que entra
+C 0x4B5C el byte de la sala en la lista
+C 0x4B5F reflejada?
+C 0x4B64 empieza por la otra punta
+C 0x4B66 la columna de la sala nueva que toca
+L 0x4B6D columna_directa
+C 0x4B6D la columna de la sala nueva que toca
+L 0x4B71 lee_la_columna
+C 0x4B77 detras de los cuatro bytes de la ficha
+C 0x4B7F los dieciseis bits de la columna: ocho celdas de dos bits
+C 0x4B83 guarda las dos cifras de cada celda que quedan de la columna
+C 0x4B87 a donde se copia la pantalla
+C 0x4B8A guarda la fila que se esta copiando
+C 0x4B8D de donde se copia la pantalla
+L 0x4B90 corre_otra_linea
+C 0x4B90 veinte filas de caracteres
+C 0x4B98 la fila que se esta copiando
+C 0x4B9F en la pila
+C 0x4BA1 veintiocho caracteres
+C 0x4BA5 guarda la fila que se esta copiando
+C 0x4BA8 de la VRAM a la pila
+C 0x4BB2 en la pila
+C 0x4BB3 y otra vez a la VRAM, dos mas alla
+C 0x4BB8 la fila que se esta copiando
+C 0x4BBB la fila siguiente
+C 0x4BBF guarda la fila que se esta copiando
+C 0x4BC6 y la de origen
+C 0x4BC7 y otra vuelta
+L 0x4BCA pinta_la_columna Las diez celdas de la columna: techo, ocho del plano y suelo
+C 0x4BCD la segunda fila de celdas
+C 0x4BD3 por la fila 1
+L 0x4BD5 otra_celda
+C 0x4BD6 hasta la 10
+C 0x4BD8 ya estan las diez
+C 0x4BDB el techo y el suelo
+C 0x4BDE macizos
+C 0x4BE0 guarda lo que se apunta en el mapa de celdas
+C 0x4BE3 el caracter del techo
+C 0x4BE8 guarda la fila de celdas que se esta pintando
+C 0x4BEE la 1 es el techo
+C 0x4BF2 en los pisos no se abre
+C 0x4BF9 la salida de arriba
+C 0x4BFC la de arriba
+C 0x4BFE hay sala JX encima?
+C 0x4C03 la columna de la sala nueva que toca
+C 0x4C08 los huecos del techo
+C 0x4C11 hueco
+C 0x4C13 lo que se apunta en el mapa de celdas: 0x3C
+L 0x4C1B mira_el_suelo
+C 0x4C1C la 10 es el suelo
+C 0x4C21 el numero de sala JX, o 0 en un piso
+C 0x4C24 mira si es cero
+C 0x4C28 la salida de abajo
+C 0x4C2B la de abajo
+C 0x4C2E hay sala JX debajo?
+C 0x4C33 la columna de la sala nueva que toca
+C 0x4C38 el hueco del suelo
+C 0x4C43 lo que se apunta en el mapa de celdas: 0x3C
+L 0x4C4B celda_del_plano
+C 0x4C4B los dos bits de abajo
+C 0x4C4F los dos bits bajos
+C 0x4C54 un 2: el segundo bloque
+C 0x4C59 el segundo bloque de la sala, o una especie
+C 0x4C5C si no lleva el bit 7, es un bicho
+L 0x4C61 mira_el_tercero
+C 0x4C62 un 3: el tercero
+C 0x4C67 el tercer bloque de la sala, o una especie
+C 0x4C6A el bit 7
+L 0x4C6F mira_el_guardian
+C 0x4C6F en las salas repetidas
+C 0x4C72 el bit 6
+C 0x4C77 el byte de la sala en la lista
+C 0x4C7A si tienen guardian
+C 0x4C7C mira si es 0x0F
+C 0x4C81 y esta es su celda
+C 0x4C84 la columna de la sala nueva que toca
+C 0x4C8B la y de la cosa
+L 0x4C92 pon_un_bicho Un bicho en esta celda
+C 0x4C92 cuantos bichos hay en la sala
+C 0x4C95 uno a la derecha y otro a la izquierda
+C 0x4C98 menos uno
+C 0x4C99 el bicho que toca
+C 0x4C9C hacia donde va
+C 0x4CA1 la especie del guardian
+C 0x4CA4 el guardian va delante de lo que diga el plano
+C 0x4CA9 la especie del guardian de la sala, o 15 si no lo hay
+L 0x4CAF especie_del_plano
+C 0x4CB5 el segundo bloque de la sala, o una especie
+L 0x4CBB especie_del_tercero
+C 0x4CBB el tercer bloque de la sala, o una especie
+L 0x4CBE guarda_el_bicho
+C 0x4CBE el bicho que toca
+C 0x4CC1 la especie
+C 0x4CC6 la columna de la sala nueva que toca
+C 0x4CC9 cuatro cuartos de celda
+C 0x4CCB el bicho que toca
+C 0x4CCF la fila de celdas que se esta pintando
+C 0x4CD2 por 4
+C 0x4CD4 el bicho que toca
+C 0x4CD9 el bicho que toca
+C 0x4CDC 20 bytes por bicho
+C 0x4CE0 guarda el bicho que toca
+C 0x4CE3 cuantos bichos hay en la sala
+C 0x4CE6 uno mas
+C 0x4CE7 la celda, vacia
+C 0x4CE9 lo que se apunta en el mapa de celdas
+C 0x4CEC sin macizo
+L 0x4CF2 mira_que_bloque
+C 0x4CF2 un 0: hueco
+C 0x4CF9 lo que se apunta en el mapa de celdas
+L 0x4D02 mira_el_ladrillo
+C 0x4D02 un 1: ladrillo
+C 0x4D07 el ladrillo de la sala
+C 0x4D0A macizo
+C 0x4D0C guarda lo que se apunta en el mapa de celdas
+L 0x4D14 mira_el_segundo
+C 0x4D14 un 2
+C 0x4D1A el segundo bloque de la sala, o una especie
+C 0x4D1D guarda lo que se apunta en el mapa de celdas
+L 0x4D25 pon_el_tercero
+C 0x4D27 el tercer bloque de la sala, o una especie
+C 0x4D2A guarda lo que se apunta en el mapa de celdas
+C 0x4D2D 0x9E: los rombos
+C 0x4D32 ya se han cogido en esta sala
+C 0x4D3A hueco
+C 0x4D3C lo que se apunta en el mapa de celdas: 0x3C
+L 0x4D44 quedan_rombos
+C 0x4D44 lo que se apunta en el mapa de celdas
+C 0x4D47 sin el bit 7: se pasa por encima
+C 0x4D49 guarda lo que se apunta en el mapa de celdas
+L 0x4D4C celda_siguiente
+C 0x4D4F los dos bits siguientes
+C 0x4D52 guarda las dos cifras de cada celda que quedan de la columna
+L 0x4D55 pinta_la_celda_nueva
+C 0x4D55 el caracter
+C 0x4D56 la fila de celdas que se esta pintando
+C 0x4D5A en caracteres
+C 0x4D5B la columna de la pantalla por donde entra
+C 0x4D5F la pinta
+C 0x4D62 y la apunta en el mapa
+C 0x4D6A 16: la fila siguiente
+C 0x4D6D la celda de debajo
+C 0x4D6F y otra vuelta
+L 0x4D72 acaba_la_columna
+C 0x4D73 era la ultima?
+C 0x4D76 la ultima columna
+C 0x4D7A Jean se corre con la pantalla
+C 0x4D7D cuanto se corren Jean y Picot con la pantalla
+C 0x4D81 guarda la x de Jean, en cuartos de celda
+C 0x4D85 sus dos sprites, el del grito y sus dibujos, en las dos tablas
+C 0x4D88 y Picot
+C 0x4D8D guarda la x de Picot
+C 0x4D90 los dos sprites de Picot, sus dibujos y los bloques que se mueven
+C 0x4D93 por donde se sale: 1 derecha, 255 izquierda, 2 abajo, 254 arriba
+C 0x4D96 la columna siguiente
+C 0x4D9A guarda la columna de la sala nueva que toca
+L 0x4DA0 sala_montada
+C 0x4DA0 los dibujos nuevos, a su sitio
+C 0x4DA3 las chispas, la cosa y los bichos
+L 0x4DA6 devuelve_la_pila
+C 0x4DA9 en la pila
+B 0x4DAC ===== LO QUE HAY EN LA SALA =====
+L 0x4DAC pon_las_chispas Un bloque de 0x80 a 0x93 suelta una chispa: se busca cada uno y se apunta como un bicho mas
+C 0x4DAC desde la fila 2
+L 0x4DAE otra_fila_de_bloques
+C 0x4DAF hasta la 9
+C 0x4DB7 guarda la columna que se mira
+L 0x4DBA otro_bloque
+C 0x4DBB quince columnas
+C 0x4DC1 por 16
+C 0x4DC5 mas la columna
+C 0x4DC9 el mapa de celdas: 16 por fila; con el bit 7, macizo
+C 0x4DCC su celda
+C 0x4DCD guarda la celda que se mira
+C 0x4DD0 el bloque
+C 0x4DD4 0x14 en adelante no sueltan nada
+C 0x4DD9 guarda el numero de bloque que hay en la celda
+C 0x4DDD su especie: 0x10 mas el bloque
+C 0x4DDF el bicho que toca
+C 0x4DE2 la especie
+C 0x4DE7 la fila, por 4
+C 0x4DE8 por 4
+C 0x4DEB el bicho que toca
+C 0x4DF0 el numero de bloque que hay en la celda
+C 0x4DF6 hacia donde sale en y
+C 0x4DFA cuanto en y
+C 0x4E01 y en x
+C 0x4E05 cuanto en x
+C 0x4E06 por 4
+C 0x4E09 la columna que se mira
+C 0x4E0C la columna, por 4
+C 0x4E0D por 4
+C 0x4E0F el bicho que toca
+C 0x4E13 la x de al lado
+C 0x4E14 si lo de al lado esta macizo
+C 0x4E18 no
+C 0x4E1B el bicho que toca
+C 0x4E1E la especie
+C 0x4E23 usa la especie de al lado: sale por el otro
+L 0x4E26 junta_los_seguidos
+C 0x4E29 de 0x0C en adelante, los bloques seguidos forman una fila
+C 0x4E2E el bicho que toca
+C 0x4E31 cuantos bloques seguidos
+C 0x4E35 cuantos hay detras
+L 0x4E37 mira_el_que_sigue
+C 0x4E38 0x10 en adelante, hacia abajo
+C 0x4E3D la columna que se mira
+C 0x4E40 una columna mas
+C 0x4E41 guarda la columna que se mira
+C 0x4E44 mira si es 0x0F o mas
+C 0x4E49 la celda que se mira
+C 0x4E4D guarda la celda que se mira
+L 0x4E53 uno_hacia_abajo
+C 0x4E54 la celda que se mira
+C 0x4E58 la celda de abajo
+C 0x4E5C guarda la celda que se mira
+L 0x4E60 mira_si_es_igual
+C 0x4E61 el mismo bloque, macizo
+C 0x4E68 el bicho que toca
+C 0x4E6B cuantos bloques seguidos
+C 0x4E6F dos pasos mas de recorrido
+C 0x4E73 el bit 6: ya esta contado
+C 0x4E76 y otra vuelta
+L 0x4E79 apunta_la_chispa
+C 0x4E79 el bicho que toca
+C 0x4E7C 20 bytes por bicho
+C 0x4E80 guarda el bicho que toca
+C 0x4E83 cuantos bichos hay en la sala
+C 0x4E86 uno mas
+L 0x4E87 bloque_siguiente
+C 0x4E87 la columna que se mira
+C 0x4E8C guarda la columna que se mira
+C 0x4E90 y otra vuelta
+L 0x4E93 fila_siguiente_de_bloques
+C 0x4E94 y otra vuelta
+L 0x4E97 quita_las_marcas El bit 6, fuera de todas las celdas
+L 0x4E99 quita_otra_marca
+C 0x4EA4 el mapa de celdas: 16 por fila; con el bit 7, macizo
+C 0x4EA7 su celda en el mapa
+C 0x4EAD y otra vuelta
+L 0x4EB0 pon_la_cosa Donde esta la cosa de la sala, y con que aspecto
+C 0x4EB0 el plano de la sala
+C 0x4EB3 la ficha: caja y cosa
+C 0x4EB6 entre 16
+C 0x4EBA los cuatro bits bajos
+C 0x4EBC de donde sale: el nibble alto
+C 0x4EBF no hay
+C 0x4EC3 el estado de la sala
+C 0x4EC6 ya se ha cogido
+C 0x4ECB la misma ficha
+C 0x4ED1 los cuatro bits bajos
+C 0x4ED3 que cosa es
+C 0x4ED6 la x de la cosa
+C 0x4ED9 a cuartos de celda
+C 0x4EDB guarda la x de la cosa
+C 0x4EDE la y de la cosa
+C 0x4EE1 por 4
+C 0x4EE3 guarda la y de la cosa
+C 0x4EE6 donde esta la cosa: 0 no hay, 1 a 6 trampa, 7 a 13 caja, 14 a la vista, 15 la suelta un bicho
+C 0x4EE9 15: la suelta un bicho
+C 0x4EEE donde esta la cosa: 0 no hay, 1 a 6 trampa, 7 a 13 caja, 14 a la vista, 15 la suelta un bicho
+C 0x4EF1 14: esta a la vista
+C 0x4EF6 el estado de la sala
+C 0x4EF9 la caja ya se abrio
+L 0x4EFE la_cosa_a_la_vista
+C 0x4EFE la pone a la vista: Jean ya puede cogerla
+L 0x4F04 una_caja
+C 0x4F04 donde esta la cosa: 0 no hay, 1 a 6 trampa, 7 a 13 caja, 14 a la vista, 15 la suelta un bicho
+C 0x4F08 seis aspectos: las trampas (1 a 6) y las cajas (7 a 13) no se distinguen
+C 0x4F0A A entre B: el cociente en A y el resto en B
+C 0x4F0D el resto: el aspecto
+C 0x4F0E guarda que dibujo lleva la cosa
+L 0x4F14 maciza
+C 0x4F14 que dibujo lleva la cosa
+C 0x4F17 macizo: hay que tocarlo de lado
+C 0x4F19 la celda de la cosa
+C 0x4F1C su celda
+C 0x4F1F el mapa de celdas: 16 por fila; con el bit 7, macizo
+L 0x4F27 sin_cosa
+C 0x4F27 el estado de la sala
+C 0x4F2C guarda el estado de la sala
+C 0x4F2F fuera de la pantalla
+C 0x4F31 la y de la cosa: 0x64
+C 0x4F34 la x de la cosa: 0x64
+L 0x4F37 prepara_los_bichos
+C 0x4F3A guarda el bicho que guarda la cosa, o 0
+C 0x4F3D cuantos bichos hay en la sala
+L 0x4F41 otro_bicho Los campos de cada bicho que no salen del plano
+C 0x4F42 la columna que se mira
+C 0x4F48 el ultimo ya esta
+C 0x4F4B el bicho que toca
+C 0x4F4E menos 20: el bicho anterior
+C 0x4F52 guarda el bicho que toca
+C 0x4F55 la especie
+C 0x4F5E la fuerza de su especie
+C 0x4F63 el bicho que toca
+C 0x4F66 la fuerza
+C 0x4F6C las chispas
+C 0x4F71 la columna que se mira
+C 0x4F77 cada una espera distinto: tres vueltas por cada una que va delante
+C 0x4F79 por tres
+C 0x4F7A el bicho que toca
+C 0x4F7D la fuerza
+L 0x4F82 reparte_el_paso
+C 0x4F83 lo que se parte
+C 0x4F84 para que no se muevan todos en la misma vuelta
+C 0x4F87 A entre B: el cociente en A y el resto en B
+C 0x4F8A el resto de partir entre tres
+C 0x4F8B el bicho que toca
+C 0x4F8E vueltas hasta que se mueve
+C 0x4F93 el bicho que toca
+C 0x4F96 el paso
+C 0x4F9A paso 0
+C 0x4F9C el bicho que toca
+C 0x4F9F vueltas aturdido
+C 0x4FA3 sin aturdir
+C 0x4FA5 el bicho que toca
+C 0x4FA9 el bicho que toca
+C 0x4FB0 la x pintada
+C 0x4FB1 el bicho que toca
+C 0x4FB6 la x de donde sale
+C 0x4FB7 el bicho que toca
+C 0x4FBC el bicho que toca
+C 0x4FBF la y donde esta pintado
+C 0x4FC3 la y pintada
+C 0x4FC4 el bicho que toca
+C 0x4FCA la y de donde sale
+C 0x4FCB el bicho que toca
+C 0x4FCE el rumbo
+C 0x4FD2 rumbo 2
+C 0x4FD4 si este bicho esta donde la cosa
+C 0x4FD7 la x de la cosa
+C 0x4FDB no es el
+C 0x4FDE el bicho que toca
+C 0x4FE2 la y de la cosa
+C 0x4FE9 es el que la guarda
+C 0x4FEC guarda el bicho que guarda la cosa, o 0
+C 0x4FEF donde esta la cosa: 0 no hay, 1 a 6 trampa, 7 a 13 caja, 14 a la vista, 15 la suelta un bicho
+C 0x4FF2 1 a 6: una trampa
+C 0x4FF7 su fuerza
+C 0x4FFA la fuerza
+C 0x4FFE el bicho no esta: saldra al tocarla
+C 0x5000 a cero: todavia no esta
+L 0x5003 la_suelta_al_morir
+C 0x5005 la y de la cosa: 0x64
+C 0x5008 la x de la cosa: 0x64
+L 0x500B bicho_anterior
+C 0x500C y otra vuelta
+L 0x500F ultimos_dibujos
+C 0x500F los dibujos de los bichos
+B 0x5016 ===== DEMOSTRACION, FINAL Y MARCADOR =====
+L 0x5016 empieza_la_demostracion
+C 0x5016 dos bytes por paso: vueltas, y direccion (con el bit 7, el boton)
+C 0x5019 por donde va la demostracion
+C 0x5020 guarda vueltas que le quedan al paso de la demostracion
+L 0x5024 paso_de_la_demostracion Dos bytes por paso: vueltas, y la cifra de la direccion con el boton en el bit 7
+C 0x5024 mientras duren las vueltas de este paso
+C 0x502B por donde va la demostracion
+C 0x502E el paso siguiente
+C 0x5030 guarda por donde va la demostracion
+C 0x5034 guarda vueltas que le quedan al paso de la demostracion
+L 0x5037 sigue_el_paso
+C 0x5037 vueltas que le quedan al paso de la demostracion
+C 0x503A uno menos
+C 0x503B por donde va la demostracion
+C 0x5041 la direccion
+C 0x5043 guarda hacia donde se empuja, con la cifra del teclado numerico
+C 0x5047 el boton
+C 0x5049 guarda el boton
+D 0x504D 0x505D txt_you_win "YOU ", "WIN!" y "MARIE"
+F 0x504D 5,5,6
+L 0x505D escena_final Picot se convierte en Marie, y sigue hasta que se apriete una tecla
+C 0x505D el sonido 0
+C 0x505F los sonidos pedidos, uno por bit: 1
+C 0x5063 vueltas que lleva la escena final: a cero
+C 0x5066 hacia donde se empuja, con la cifra del teclado numerico: a cero
+C 0x5069 si esta llamando a Picot: a cero
+C 0x506C el paso de Picot: a cero
+C 0x5071 el color del letrero final: 0xF1
+L 0x5074 otra_vuelta_del_final
+C 0x5074 el color, en la pila
+C 0x5077 "YOU "
+C 0x5079 la columna
+C 0x507B "YOU ", "WIN!" y "MARIE"
+C 0x507E el texto HL, hasta el cero, en la fila C y la columna E
+C 0x5081 fuera los parametros de la pila
+C 0x5085 "WIN!"
+C 0x5087 la columna
+C 0x508C tambien con el color de la vuelta
+C 0x508F fuera los parametros de la pila
+C 0x5091 una cuenta que nadie lee: a cero
+C 0x5094 Jean, como en el juego
+C 0x5097 256: sale el nivel 5, que da el color de la escena; la barra solo mira el byte bajo y se queda vacia
+C 0x509A guarda la fuerza de Picot, hasta 255
+C 0x509D su barra, su nivel y su color
+C 0x50A0 las primeras 0x30 vueltas
+C 0x50A3 Picot da vueltas sobre si mismo
+C 0x50A8 un dibujo nuevo cada tres vueltas
+C 0x50AA A entre B: el cociente en A y el resto en B
+C 0x50AD si el resto no es cero, el mismo dibujo
+C 0x50B2 el paso de Picot
+C 0x50B5 uno de cuatro
+C 0x50BA dos bytes por direccion
+C 0x50BB cuatro dibujos
+C 0x50BF los dos bytes de la tabla, en HL
+C 0x50C1 su direccion
+C 0x50C3 guarda el dibujo de Picot
+L 0x50C9 se_transforma
+C 0x50CD de 0x30 a 0x5A, Picot y el resplandor
+C 0x50D3 desde 0x5B, el resplandor y Marie
+L 0x50D8 todavia_picot
+L 0x50D9 dibujo_del_cambio
+C 0x50DD dos bytes por direccion
+C 0x50DE picot, el resplandor y Marie
+C 0x50E2 su direccion
+C 0x50E6 guarda el dibujo de Picot
+L 0x50E9 pinta_el_final
+C 0x50E9 un paso mas
+C 0x50EC uno mas
+C 0x50ED los dos sprites de Picot, sus dibujos y los bloques que se mueven
+C 0x50F0 a las 0x8D vueltas
+C 0x50F3 mira si es menos de 0x8D
+C 0x50F8 sigue ahi
+C 0x50F9 "MARIE", parpadeando, encima de "PICOT"
+C 0x50FC el color, en la pila
+C 0x50FE la fila
+C 0x5100 la columna
+C 0x5105 el texto HL, hasta el cero, en la fila C y la columna E
+C 0x5108 fuera los parametros de la pila
+C 0x510B guarda vueltas que lleva la escena final
+C 0x510E una tecla y vuelve
+L 0x5113 sigue_el_final
+C 0x5113 vueltas que lleva la escena final
+C 0x5117 guarda vueltas que lleva la escena final
+C 0x511A las teclas de antes no cuentan
+C 0x511D el sonido y la espera
+C 0x5120 el color del letrero final
+C 0x5123 blanco y rojo
+C 0x5125 guarda el color del letrero final
+C 0x5128 y otra vuelta
+B 0x512B ===== PORTADA =====
+L 0x512B espera_una_tecla 0 si se aprieta una tecla, 1 si pasan 30.000 vueltas
+C 0x512B lo apretado antes no cuenta
+L 0x5131 sigue_esperando
+C 0x5131 contra 30.000
+C 0x5132 contra 0x7530, en 16 bits
+C 0x513B solo el teclado: el mando no pasa de aqui
+C 0x5143 devuelve 0
+L 0x5145 una_vuelta_mas
+C 0x5146 y otra vuelta
+L 0x5149 nadie_ha_tocado
+C 0x5149 devuelve 1
+D 0x514C 0x5190 txt_marcador Los letreros del marcador. En "JEAN  up" la cifra de las vidas va en el hueco. "FLOOR   01-EX" es el numero de la calle
+F 0x514C 9,7,9,9,6,14,14
+L 0x5190 pinta_el_marcador
+C 0x5190 blanco
+C 0x5193 fila 0
+C 0x5195 la columna
+C 0x5197 "COME ON!"
+C 0x519A el texto HL, hasta el cero, en la fila C y la columna E
+C 0x519D fuera los parametros de la pila
+C 0x519E el rotulo de Picot, en cuatro trozos de 16 x 16
+C 0x51A1 la columna
+C 0x51A3 fila 1
+C 0x51A5 el dibujo BC de 16 x 16 en la fila A y la columna E
+C 0x51AB la columna
+C 0x51AD la fila
+C 0x51AF el dibujo BC de 16 x 16 en la fila A y la columna E
+C 0x51B5 la columna
+C 0x51B7 la fila
+C 0x51B9 el dibujo BC de 16 x 16 en la fila A y la columna E
+C 0x51BF la columna
+C 0x51C1 la fila
+C 0x51C3 el dibujo BC de 16 x 16 en la fila A y la columna E
+C 0x51C6 rojo
+C 0x51C9 la fila
+C 0x51CB la columna
+C 0x51CD "PONYCA"
+C 0x51D0 el texto HL, hasta el cero, en la fila C y la columna E
+C 0x51D3 fuera los parametros de la pila
+C 0x51D7 la fila
+C 0x51D9 la columna
+C 0x51DB "ITEMS"
+C 0x51DE el texto HL, hasta el cero, en la fila C y la columna E
+C 0x51E1 fuera los parametros de la pila
+C 0x51E2 verde
+C 0x51E5 la fila
+C 0x51E7 la columna
+C 0x51E9 "JEAN  up"
+C 0x51EC el texto HL, hasta el cero, en la fila C y la columna E
+C 0x51EF fuera los parametros de la pila
+C 0x51F3 la fila
+C 0x51F5 la columna
+C 0x51F7 "PICOT"
+C 0x51FA el texto HL, hasta el cero, en la fila C y la columna E
+C 0x51FD fuera los parametros de la pila
+C 0x51FE cian
+C 0x5201 la fila
+C 0x5203 la columna
+C 0x5205 "SCORE": las dos ultimas cifras son siempre cero
+C 0x5208 el texto HL, hasta el cero, en la fila C y la columna E
+C 0x520B fuera los parametros de la pila
+C 0x520C amarillo
+C 0x520F la fila
+C 0x5211 la columna
+C 0x5213 "FLOOR"
+C 0x5216 el texto HL, hasta el cero, en la fila C y la columna E
+C 0x5219 fuera los parametros de la pila
+C 0x521A la barra de Jean y sus vidas
+C 0x521D y la de Picot
+D 0x5221 0x52AD portada_arriba "COME ON!" con caracteres de 0x82 a 0x8A: cinco filas de 28
+F 0x5221 28
+D 0x52AD 0x538D portada_abajo "PICOT": ocho filas de 28
+F 0x52AD 28
+D 0x538D 0x53A9 portada_colores_arriba Un color por columna
+F 0x538D 28
+D 0x53A9 0x53C5 portada_colores_abajo 
+F 0x53A9 28
+D 0x53C5 0x5401 txt_creditos "compuer design by" (sic, falta la t), "Satoru Miki", "Hiroyuki Fujiwara" y "(C) PONY,INC."
+F 0x53C5 18,12,18,12
+L 0x5401 portada
+C 0x5401 los tres primeros nombres: ya estaban puestos, repite tres bytes
+C 0x5402 la fila de la portada: a cero
+L 0x5408 otro_nombre
+C 0x5409 tres
+C 0x540E la fila de la portada
+C 0x5412 guarda la fila de la portada
+C 0x5416 el byte
+C 0x5417 la tabla de nombres
+C 0x541C E, en la direccion HL de la VRAM
+C 0x5421 y otra vuelta
+L 0x5424 pinta_los_creditos
+C 0x5424 blanco
+C 0x5427 fila 16
+C 0x5429 la columna
+C 0x542B "compuer design by"
+C 0x542E el texto HL, hasta el cero, en la fila C y la columna E
+C 0x5431 fuera los parametros de la pila
+C 0x5435 fila 18
+C 0x5437 la columna
+C 0x5439 "Satoru Miki"
+C 0x543C el texto HL, hasta el cero, en la fila C y la columna E
+C 0x543F fuera los parametros de la pila
+C 0x5443 fila 19
+C 0x5445 la columna
+C 0x5447 "Hiroyuki Fujiwara"
+C 0x544A el texto HL, hasta el cero, en la fila C y la columna E
+C 0x544D fuera los parametros de la pila
+C 0x5451 fila 21
+C 0x5453 la columna
+C 0x5455 "(C) PONY,INC."
+C 0x5458 el texto HL, hasta el cero, en la fila C y la columna E
+C 0x545B fuera los parametros de la pila
+L 0x545E otra_fila_de_arriba "COME ON!", fila a fila y con una espera
+C 0x545F cinco filas
+C 0x5464 3.000 vueltas en vacio
+L 0x5467 espera_entre_filas
+C 0x5467 solo gasta tiempo
+L 0x546E otra_columna_de_arriba
+C 0x546E veintiocho columnas
+C 0x5475 guarda la fila
+C 0x547C el color de la columna
+C 0x547F su color
+C 0x5481 la columna
+C 0x5483 la fila de la portada
+C 0x5486 la fila
+C 0x548A guarda la fila de la portada
+C 0x548E por 28
+C 0x5490 por 4
+C 0x5492 por 8
+C 0x5495 por 16
+C 0x5497 28 veces la fila
+C 0x549B mas la columna
+C 0x549C el caracter
+C 0x54A0 guarda la columna de la portada
+C 0x54A3 el caracter
+C 0x54A5 la columna de la portada
+C 0x54AA desde la columna 2
+C 0x54AB mas dos
+C 0x54AD la fila de la portada
+C 0x54B0 la fila
+C 0x54B2 la fila de la portada
+C 0x54B6 lo pinta
+C 0x54B9 fuera los parametros de la pila
+C 0x54BB la columna siguiente
+C 0x54BC la fila de la portada
+C 0x54BF y otra vuelta
+L 0x54C2 fila_siguiente_de_arriba
+C 0x54C3 y otra vuelta
+L 0x54C6 ahora_picot
+C 0x54C6 desde la fila 7
+C 0x54C8 la fila de la portada: 7
+L 0x54CB otra_fila_de_abajo
+C 0x54CB hasta la 14
+C 0x54CE la misma espera
+L 0x54D2 espera_entre_filas_2
+C 0x54D2 solo gasta tiempo
+L 0x54D9 otra_columna_de_abajo
+C 0x54D9 veintiocho columnas
+C 0x54E1 el color de la columna
+C 0x54E5 su color
+C 0x54E9 la fila de la portada
+C 0x54EC guarda la fila de la portada
+C 0x54EF la fila, desde 0
+C 0x54F4 por 28
+C 0x54F5 por 4
+C 0x54F8 por 8
+C 0x54FB por 16
+C 0x54FD 28 veces la fila
+C 0x5502 mas la columna
+C 0x5503 el caracter
+C 0x5507 el caracter
+C 0x550B mas dos
+C 0x550D la fila de la portada
+C 0x5510 la fila
+C 0x5512 lo pinta
+C 0x5515 fuera los parametros de la pila
+C 0x5517 la columna siguiente
+C 0x5518 y otra vuelta
+L 0x551B fila_siguiente_de_abajo
+C 0x551D guarda la fila de la portada
+C 0x5520 y otra vuelta
+D 0x5523 0x552D txt_game_over 
+F 0x5523 5
+L 0x552D game_over GAME OVER, y espera una tecla: 0 si llega, 1 si no
+C 0x552D rojo claro
+C 0x5530 la fila
+C 0x5532 la columna
+C 0x5534 "GAME"
+C 0x5537 el texto HL, hasta el cero, en la fila C y la columna E
+C 0x553A fuera los parametros de la pila
+C 0x553E la fila
+C 0x5540 la columna
+C 0x5542 "OVER"
+C 0x5545 el texto HL, hasta el cero, en la fila C y la columna E
+C 0x5548 fuera los parametros de la pila
+C 0x5549 una tecla, o la demostracion
+L 0x554D coge_la_llave Apunta la llave y ensena en el marcador su trozo: las ocho juntas son una tarjeta con las letras ID
+C 0x554D la tarjeta entera, en el marcador
+C 0x5551 la columna
+C 0x5553 la fila
+C 0x5555 el dibujo BC de 16 x 16 en la fila A y la columna E
+C 0x5558 en dos trozos
+C 0x555B la columna
+C 0x555D la fila
+C 0x555F el dibujo BC de 16 x 16 en la fila A y la columna E
+C 0x5563 las cosas 8 a 15 son las ocho llaves
+C 0x5568 que llaves se llevan, una por byte
+C 0x556C esta ya se lleva
+C 0x556E las llaves que se llevan
+C 0x5571 una mas
+L 0x5574 otra_llave
+C 0x5575 ocho
+C 0x557B que llaves se llevan, una por byte
+C 0x5581 el trozo que no se lleva
+C 0x5585 negro
+C 0x5589 cuatro por fila
+L 0x5593 llave_de_arriba
+L 0x5594 tapa_la_llave
+C 0x5595 la fila
+C 0x5597 de la columna 13 a la 16
+C 0x559B la columna
+C 0x559C un espacio: la borra
+C 0x559E la letra A en la fila C y la columna E
+C 0x55A1 fuera los parametros de la pila
+L 0x55A2 llave_siguiente
+C 0x55A4 y otra vuelta
+L 0x55A7 usa_la_cosa Lo que hace cada cosa al cogerla. 1 si es Marie
+C 0x55A7 guarda la cosa que se acaba de coger
+C 0x55AA que cosa es
+C 0x55AB lo que hiciera la anterior se acaba
+C 0x55B4 cosa 1
+C 0x55B9 cosa 2
+C 0x55BE cosa 6
+C 0x55C3 cosa 4
+C 0x55C8 cosa 5
+C 0x55CD cosa 7
+C 0x55D2 las demas, llaves
+L 0x55D5 cosa_3 Los bichos, a la mitad de velocidad
+C 0x55D7 los bichos, a la mitad de velocidad: 1
+L 0x55DD cosa_1 Los bichos no hacen dano a Jean
+C 0x55DF Jean, sin que le hagan nada los bichos: 1
+L 0x55E5 cosa_2 Los bichos no persiguen a Jean
+C 0x55E7 los bichos, sin perseguir a Jean: 1
+L 0x55ED cosa_6 64 de fuerza para Picot
+C 0x55EF A, con signo, a la fuerza de Picot
+L 0x55F5 cosa_4 A volar: el boton sube
+C 0x55F7 si se vuela: 1 bajando, 2 subiendo: 1
+C 0x55FB el vuelo se ha acabado: Jean baja en cuanto quepa encima de Picot: a cero
+L 0x5601 cosa_5 64 de fuerza para Jean
+C 0x5603 A, con signo, a la fuerza de Jean
+L 0x5609 cosa_7 Marie: el final
+C 0x5609 picot se convierte en Marie, y sigue hasta que se apriete una tecla
+C 0x560C 1: se acaba la partida
+L 0x560F una_llave
+C 0x560F apunta la llave y ensena en el marcador su trozo: las ocho juntas son una tarjeta con las 
+L 0x5612 pon_el_reloj
+C 0x5612 la cosa que se acaba de coger
+C 0x5615 el dibujo, en el marcador
+C 0x5618 255 vueltas
+C 0x561B guarda vueltas que le quedan a la cosa que esta en marcha
+C 0x561E devuelve 0
+L 0x5620 pinta_la_cosa El dibujo de la cosa en "ITEMS"; con 0xFF, lo borra
+C 0x5624 0xE12A: 64 bytes a cero
+L 0x562A dibujo_de_la_cosa
+C 0x562A que dibujo lleva la cosa
+C 0x562D el que tiene en la sala
+C 0x5630 dos bytes por direccion
+C 0x5631 el dibujo de cada bloque: 0 a 0x1E los de las salas, 0x20 y 0x21 el ladrillo, 0x2D y 0x2E las cajas, 0x32 a 0x39 las cosas
+C 0x5635 los dos bytes de la tabla, en HL
+L 0x5639 pinta_en_items
+C 0x563B debajo de "ITEMS"
+C 0x563D la fila
+C 0x563F el dibujo BC de 16 x 16 en la fila A y la columna E
+B 0x5643 ===== PUNTOS Y FUERZA =====
+L 0x5643 suma_puntos A centenas de puntos, y las vidas que tocan
+C 0x5643 cian
+C 0x5649 los de ahora
+C 0x564C los puntos, en centenas
+C 0x5650 guarda los puntos, en centenas
+C 0x5653 cinco cifras
+C 0x5655 delante de los dos ceros fijos
+C 0x5657 HL con C cifras en la columna E
+C 0x565A fuera los parametros de la pila
+C 0x565C los puntos de la proxima vida, en centenas
+C 0x5660 los puntos, en centenas
+C 0x5663 contra los de la proxima vida
+C 0x5664 la resta de 16 bits, para comparar
+C 0x5668 los puntos de la proxima vida, en centenas
+C 0x566B la primera, a los 200
+C 0x5672 300 mas: la segunda a los 500
+L 0x5678 cada_quinientos
+C 0x5678 y luego cada 500
+L 0x567B apunta_la_proxima
+C 0x567C los puntos de la proxima vida, en centenas
+C 0x5680 guarda los puntos de la proxima vida, en centenas
+C 0x5683 las vidas de reserva de Jean
+C 0x5686 nueve como mucho
+C 0x568B las vidas de reserva de Jean
+C 0x568E una vida mas
+L 0x568F pinta_y_vuelve
+C 0x568F su barra y sus vidas
+L 0x5693 pinta_a_jean_en_el_marcador Su barra y sus vidas
+C 0x5693 la fuerza de Jean, hasta 63
+C 0x5696 la barra, de 0 a 63
+C 0x5698 los puntos
+C 0x569A la barra de la fila A: E puntos, 16 por casilla, cuatro casillas
+C 0x569D blanco
+C 0x56A3 columna 23
+C 0x56A5 una cifra
+C 0x56A7 las vidas de reserva de Jean
+C 0x56AD HL con C cifras en la columna E
+C 0x56B0 fuera los parametros de la pila
+L 0x56B3 pinta_a_picot_en_el_marcador Su barra, su nivel y su color
+C 0x56B3 la fuerza de Picot, hasta 255
+C 0x56B7 entre cuatro
+C 0x56BB los puntos
+C 0x56BC la segunda fila
+C 0x56BE la barra de la fila A: E puntos, 16 por casilla, cuatro casillas
+C 0x56C1 la fuerza de Picot, hasta 255
+C 0x56C4 entre 64
+C 0x56C7 HL entre DE, con signo
+C 0x56CA mas uno: el nivel, de 1 a 4
+C 0x56CC guarda el nivel de Picot, de 1 a 4: uno por cada 64 de fuerza
+C 0x56D2 el color de ese nivel
+C 0x56D6 el byte
+C 0x56D7 el sprite 3, en las dos tablas: el cuerpo de Picot
+C 0x56DB E, en la direccion HL de la VRAM
+C 0x56E2 E, en la direccion HL de la VRAM
+D 0x56E6 0x56E9 txt_jx "JX". En la calle el marcador pone "EX" (0x5182), y en las demas salas entre pisos, "JX"
+F 0x56E6 3
+L 0x56E9 pinta_el_piso El numero de piso y de sala, arriba a la derecha
+C 0x56E9 el numero de sala JX, o 0 en un piso
+C 0x56EC mira si es cero
+C 0x56F0 amarillo
+C 0x56F6 cuantas cifras
+C 0x56F8 la columna
+C 0x56FA en las JX, el numero de sala menos uno
+C 0x5701 HL con C cifras en la columna E
+C 0x5704 fuera los parametros de la pila
+C 0x5706 y detras
+C 0x5709 la fila
+C 0x570B la columna
+C 0x570D "JX"
+C 0x5710 el texto HL, hasta el cero, en la fila C y la columna E
+C 0x5713 fuera los parametros de la pila
+L 0x5715 numero_de_sala
+C 0x5715 en los pisos, solo la columna: el piso ya esta escrito desde la JX
+C 0x571B columna 29
+C 0x571D dos cifras
+C 0x571F la columna de la sala en el piso
+C 0x5725 HL con C cifras en la columna E
+C 0x5728 fuera los parametros de la pila
+D 0x572B 0x574B estados_de_jean Las rutinas de los dieciseis estados de Jean, de 0x30 a 0x3F
+F 0x572B w4
+B 0x574B ===== JEAN =====
+B 0x574B Jean tiene un estado, que casi siempre es la cifra de la direccion que se empuja: 0x30 montado en Picot, 0x31 aterriza, 0x32 cae, 0x33 vuela, 0x34 y 0x36 anda, 0x35 quieto, 0x37 y 0x39 salta de lado, 0x38 salta, 0x3A empuja a Picot, 0x3B cae muerto, 0x3C muerto, 0x3D y 0x3E golpeado, 0x3F aplastado. Cada rutina devuelve 0 (sigue), 1 (ha muerto) o el estado nuevo.
+L 0x574B mueve_a_jean_un_paso Llama a la rutina de su estado; 0 si se ha muerto
+C 0x574B la vuelta, en la pila
+C 0x574F el estado de Jean
+C 0x5752 el estado, desde 0x30
+C 0x5757 dos bytes por direccion
+C 0x5758 dos bytes por estado
+C 0x575C los dos bytes de la tabla
+C 0x5760 hacia donde mira
+C 0x5763 255, 0 o 1
+C 0x5765 salta a la rutina
+L 0x5766 vuelta_del_estado
+C 0x5766 0: sigue en el mismo
+C 0x576A 1: se acabo
+C 0x576F devuelve 0
+L 0x5771 estado_nuevo
+C 0x5771 otro: vuelve a empezar con el
+C 0x5775 vueltas que lleva Jean en ese estado: a cero
+C 0x5778 y otra vuelta
+L 0x577B paso_siguiente
+C 0x577B un paso mas
+C 0x577E uno mas
+C 0x577F lo pinta
+C 0x5782 devuelve 1
+L 0x5785 jean_vuela Sube medio paso, si hay hueco
+C 0x5785 vueltas que Picot lleva esperando
+C 0x5789 guarda vueltas que Picot lleva esperando
+C 0x578C una de cada dos vueltas
+C 0x5792 vueltas que Picot lleva esperando: a cero
+C 0x5795 la y de Jean, en cuartos de celda
+C 0x5798 la y
+C 0x5799 la x de Jean, en cuartos de celda
+C 0x579C mira si hay techo
+C 0x57A0 no
+C 0x57A3 la y de Jean, en cuartos de celda
+C 0x57A6 arriba
+L 0x57A7 dibujo_del_vuelo
+C 0x57A7 vueltas que lleva Jean en ese estado
+C 0x57AA cuatro dibujos
+C 0x57B1 dos bytes por direccion
+C 0x57B2 tambien los del vuelo
+C 0x57B6 los dos bytes de la tabla, en HL
+C 0x57BA guarda el dibujo de Jean
+C 0x57BD se puede cambiar de estado
+C 0x57BF si Jean puede cambiar de estado (0, no): 1
+C 0x57C2 devuelve 0
+D 0x57C4 0x57CA estados_en_el_suelo Las rutinas de 0x34, 0x35 y 0x36 cuando hay suelo
+F 0x57C4 w3
+L 0x57CA jean_en_el_suelo Anda o esta quieto; si no hay suelo, cae
+C 0x57CA hacia donde
+C 0x57CD subiendo en el vuelo no cae
+C 0x57D0 mira si es 2
+C 0x57D5 hay algo debajo?
+C 0x57D9 no
+C 0x57DC no: a caer
+L 0x57DF hay_suelo
+C 0x57DF la vuelta, en la pila
+C 0x57E3 el estado de Jean
+C 0x57EB dos bytes por direccion
+C 0x57EC dos bytes por estado
+C 0x57F0 los dos bytes de la tabla
+C 0x57F4 el paso de Jean, guardado
+C 0x57F7 salta a la rutina
+L 0x57F8 vuelta_sin_mas
+L 0x57F9 cae 1 si Jean no tiene nada debajo: ni suelo ni Picot. Si le falta poco para caber en un hueco, lo coloca
+C 0x57F9 la x de Jean, en cuartos de celda
+C 0x57FC guarda la x que se prueba
+C 0x57FF cuanto se sale de la celda
+C 0x5802 la y de Jean, en cuartos de celda
+C 0x5806 a media celda de altura no hay suelo
+C 0x5807 los dos bits bajos
+C 0x580D la x que se prueba
+C 0x5810 a celdas
+C 0x5814 la celda de abajo
+C 0x5816 16 celdas por fila
+C 0x5818 una fila mas abajo
+C 0x581A mas la columna
+C 0x581E el mapa, una fila mas abajo
+C 0x5822 la celda de abajo
+C 0x5823 maciza?
+C 0x582D a medias entre dos celdas
+C 0x5830 la de al lado
+C 0x5831 la siguiente
+C 0x5832 el bit 7
+C 0x5837 un cuarto por debajo
+C 0x5839 la y
+C 0x583A la x que se prueba
+C 0x583D hacia la celda de la derecha
+C 0x583F a la celda de la derecha
+C 0x5841 guarda la x que se prueba
+C 0x5844 si no esta Picot
+C 0x5848 no
+L 0x584B pisa_suelo
+C 0x584B devuelve 0
+L 0x584D corre_a_la_derecha
+C 0x584D la x que se prueba
+C 0x5850 guarda la x de Jean, en cuartos de celda
+C 0x5853 devuelve 1
+L 0x5856 mira_la_otra
+C 0x5857 la de al lado
+C 0x5858 el bit 7
+C 0x5863 un cuarto por debajo
+C 0x5865 la y
+C 0x5866 la x que se prueba
+C 0x5869 hacia la de la izquierda
+C 0x586B guarda la x que se prueba
+C 0x586E si no esta Picot
+C 0x5872 no
+L 0x5875 pisa_suelo_2
+C 0x5875 devuelve 0
+L 0x5877 corre_a_la_izquierda
+C 0x5877 la x que se prueba
+C 0x587A guarda la x de Jean, en cuartos de celda
+C 0x587D devuelve 1
+L 0x5880 mira_si_pisa_a_picot
+C 0x5880 Picot, justo debajo
+C 0x5883 cuanto mas abajo esta Picot
+C 0x5889 la x que se prueba
+C 0x588C y a menos de una celda de lado
+C 0x588F cuanto mas a la derecha esta Jean
+L 0x5899 no_pisa_nada
+C 0x5899 devuelve 1
+L 0x589C pisa_a_picot
+C 0x589D entre -1 y 1
+C 0x589E casi centrado
+C 0x58A3 un cuarto por debajo
+C 0x58AC hacia un lado
+L 0x58B2 al_otro_lado
+L 0x58B5 resbala_de_picot
+C 0x58B5 la x de Picot
+C 0x58B8 a ese lado
+C 0x58B9 guarda la x que se prueba
+C 0x58BC si no cabe al lado
+C 0x58C0 no
+L 0x58C3 pisa
+C 0x58C3 devuelve 0
+L 0x58C5 cae_al_lado
+C 0x58C5 la x que se prueba
+C 0x58C8 guarda la x de Jean, en cuartos de celda
+C 0x58CB devuelve 1
+D 0x58CE 0x58DA salto_en_x Los doce pasos del salto: lo que avanza
+F 0x58CE 12
+D 0x58DA 0x58E6 salto_en_y Lo que sube (255) o baja (1)
+F 0x58DA 12
+L 0x58E6 jean_salta_de_lado
+C 0x58E6 el estado de Jean
+C 0x58E9 hay que seguir empujando hacia ahi
+C 0x58EC contra el estado de Jean
+C 0x58F0 vueltas que lleva Jean en ese estado
+C 0x58F3 doce pasos
+L 0x58F8 deja_de_saltar
+C 0x58F8 a caer
+L 0x58FB sigue_saltando
+C 0x58FB el estado de Jean
+C 0x58FE 255 a la izquierda, 1 a la derecha
+C 0x5900 guarda 1 si salta a la derecha
+C 0x5903 hacia donde caeria
+C 0x5905 guarda hacia donde mira o cae Jean
+C 0x5909 si Jean puede cambiar de estado (0, no): a cero
+C 0x590C vueltas que lleva Jean en ese estado
+C 0x590F desde el cuarto paso
+C 0x5914 si cae encima de Picot
+C 0x5918 no
+C 0x591B aterriza en el
+L 0x591E mira_el_paso_del_salto
+C 0x591E vueltas que lleva Jean en ese estado
+C 0x5924 lo que sube o baja
+C 0x5928 la y de Jean, en cuartos de celda
+C 0x592C guarda la y a la que salta
+C 0x5931 1 si salta a la derecha
+C 0x5938 vueltas que lleva Jean en ese estado
+C 0x593E lo que avanza
+L 0x5946 salto_a_la_izquierda
+C 0x5946 vueltas que lleva Jean en ese estado
+C 0x594C los doce pasos del salto: lo que avanza
+C 0x5950 al reves
+L 0x5952 prueba_el_paso_del_salto
+C 0x5952 la x de Jean, en cuartos de celda
+C 0x5955 mas la x de Jean, en cuartos de celda
+C 0x5956 guarda la x a la que salta
+C 0x5959 si choca con algo
+C 0x595F si
+C 0x5962 la x a la que salta
+C 0x5965 o con Picot
+C 0x5969 no
+L 0x596C choca_en_el_salto
+C 0x596C en el primer paso no se mueve, pero sigue saltando
+C 0x5973 hacia donde mira o cae Jean
+C 0x5976 guarda si Jean puede cambiar de estado (0, no)
+L 0x597A prueba_mas_arriba
+C 0x597A vueltas que lleva Jean en ese estado
+C 0x597D a mitad del salto
+C 0x5982 vueltas que lleva Jean en ese estado
+C 0x5985 mira si es 9 o mas
+C 0x598A la y a la que salta
+C 0x598D un cuarto de celda mas arriba
+C 0x598E guarda la y a la que salta
+C 0x5991 la y
+C 0x5993 la x a la que salta
+C 0x5996 si cabe
+C 0x599C si
+C 0x599F la x a la que salta
+C 0x59A2 1 si la x (A) y la y (E) estan a menos de una celda de Picot
+C 0x59A6 no
+L 0x59A9 prueba_mas_abajo
+C 0x59A9 la y a la que salta
+C 0x59AC un cuarto mas abajo
+C 0x59AE guarda la y a la que salta
+C 0x59B1 la y
+C 0x59B3 la x a la que salta
+C 0x59B6 si cabe
+C 0x59BC si
+C 0x59BF la x a la que salta
+C 0x59C2 1 si la x (A) y la y (E) estan a menos de una celda de Picot
+C 0x59C6 no
+L 0x59C9 cae_del_salto
+C 0x59C9 devuelve 0x32
+L 0x59CC da_el_paso_del_salto
+C 0x59CC la x a la que salta
+C 0x59CF guarda la x de Jean, en cuartos de celda
+C 0x59D2 la y a la que salta
+C 0x59D5 guarda la y de Jean, en cuartos de celda
+C 0x59D8 vueltas que lleva Jean en ese estado
+C 0x59DE dos bytes por dibujo
+C 0x59E0 1 si salta a la derecha
+C 0x59E7 hacia la derecha
+L 0x59ED dibujos_a_la_izquierda
+C 0x59ED jean salta izquierda
+L 0x59F0 pon_el_dibujo_del_salto
+C 0x59F1 los dos bytes de la tabla, en HL
+C 0x59F5 guarda el dibujo de Jean
+C 0x59F8 devuelve 0
+L 0x59FA jean_salta Salta en el sitio: cuatro cuartos de celda arriba y otros cuatro abajo
+C 0x59FA hacia donde se empuja, con la cifra del teclado numerico
+C 0x59FD empujando abajo se corta
+C 0x5A02 devuelve 0x32
+L 0x5A05 sigue_el_salto_recto
+C 0x5A05 vueltas que lleva Jean en ese estado
+C 0x5A08 diez pasos
+C 0x5A0F si Jean puede cambiar de estado (0, no): 0x35
+L 0x5A13 paso_del_salto_recto
+C 0x5A14 si Jean puede cambiar de estado (0, no): a cero
+C 0x5A17 si esta llamando a Picot: a cero
+C 0x5A1A vueltas que lleva Jean en ese estado
+C 0x5A1D los cuatro primeros suben
+C 0x5A22 la y de Jean, en cuartos de celda
+C 0x5A26 la y
+C 0x5A27 la x de Jean, en cuartos de celda
+C 0x5A2A si choca con Picot
+C 0x5A2E si
+C 0x5A31 la y de Jean, en cuartos de celda
+C 0x5A34 la y
+C 0x5A35 la x de Jean, en cuartos de celda
+C 0x5A38 o con el techo
+C 0x5A3C si
+L 0x5A3F corta_el_salto_recto
+C 0x5A3F devuelve 0x32
+L 0x5A42 sube_un_paso
+C 0x5A42 la y de Jean, en cuartos de celda
+C 0x5A45 uno menos
+L 0x5A49 baja_un_paso
+C 0x5A49 si no hay nada debajo
+C 0x5A4D no
+C 0x5A50 vueltas que lleva Jean en ese estado
+C 0x5A53 hasta el octavo
+C 0x5A58 devuelve 0x32
+L 0x5A5B baja_de_verdad
+C 0x5A5B la y de Jean, en cuartos de celda
+C 0x5A5E uno mas
+L 0x5A62 ha_llegado_abajo
+C 0x5A62 vueltas que lleva Jean en ese estado
+C 0x5A65 mira si es 8 o mas
+C 0x5A6A devuelve 0x32
+L 0x5A6D pon_el_dibujo_del_salto_recto
+C 0x5A6D vueltas que lleva Jean en ese estado
+C 0x5A73 dos bytes por direccion
+C 0x5A74 tambien los del vuelo
+C 0x5A78 los dos bytes de la tabla, en HL
+C 0x5A7C guarda el dibujo de Jean
+C 0x5A7F devuelve 0
+L 0x5A81 jean_aplastado Picot le ha caido encima: 62 vueltas en el suelo
+C 0x5A81 vueltas que lleva Jean en ese estado
+C 0x5A84 mira si es cero
+C 0x5A88 el sonido 1
+C 0x5A8A los sonidos pedidos, uno por bit: 2
+L 0x5A8D dibujo_del_aplastado
+C 0x5A8D vueltas que lleva Jean en ese estado
+C 0x5A90 mira si es 0x0A o mas
+C 0x5A95 vueltas que lleva Jean en ese estado
+L 0x5A9B ultimo_dibujo_del_aplastado
+L 0x5A9D pon_el_dibujo_del_aplastado
+C 0x5AA0 dos bytes por direccion
+C 0x5AA1 jean aplastado dibujos
+C 0x5AA5 los dos bytes de la tabla, en HL
+C 0x5AA9 guarda el dibujo de Jean
+C 0x5AAC vueltas que lleva Jean en ese estado
+C 0x5AAF cuando pasan
+C 0x5AB4 pierde la mitad de la fuerza
+C 0x5AB7 la mitad
+C 0x5ABA cambia el signo
+C 0x5ABC A, con signo, a la fuerza de Jean
+C 0x5ABF y acaba montado encima
+C 0x5AC4 el estado de Picot: 0x32
+C 0x5AC8 el paso de Picot: a cero
+C 0x5ACD si Jean puede cambiar de estado (0, no): 0x30
+L 0x5AD1 sigue_aplastado
+C 0x5AD1 devuelve 0
+L 0x5AD3 jean_cae_muerto Cae hasta el suelo
+C 0x5AD3 1 si Jean no tiene nada debajo: ni suelo ni Picot
+C 0x5AD7 si
+C 0x5ADA el sonido 1
+C 0x5ADC los sonidos pedidos, uno por bit: 2
+C 0x5ADF y se queda
+L 0x5AE2 sigue_cayendo_muerto
+C 0x5AE5 guarda el dibujo de Jean
+C 0x5AE8 la y de Jean, en cuartos de celda
+C 0x5AEB uno mas
+C 0x5AEC devuelve 0
+L 0x5AEE jean_muerto Treinta y dos vueltas en el suelo
+C 0x5AF1 guarda el dibujo de Jean
+C 0x5AF4 vueltas que lleva Jean en ese estado
+C 0x5AF7 mira si es otra cosa que 0x20
+C 0x5AFC devuelve 1
+L 0x5AFF sigue_muerto
+C 0x5AFF devuelve 0
+L 0x5B01 jean_empuja Empuja a Picot, que echa a andar o a rodar
+C 0x5B02 vueltas que lleva Jean en ese estado
+C 0x5B05 los cinco primeros pasos, solo se ve
+C 0x5B0A la y de Picot
+C 0x5B0D la y de Picot
+C 0x5B0E la x de Picot
+C 0x5B11 su x
+C 0x5B12 hacia donde
+C 0x5B14 si Picot tiene sitio
+C 0x5B19 no
+C 0x5B1C la x de Picot
+C 0x5B1F Picot, un cuarto de celda
+C 0x5B20 guarda la x de Picot
+C 0x5B23 la x de Jean, en cuartos de celda
+C 0x5B26 y Jean detras
+C 0x5B27 guarda la x de Jean, en cuartos de celda
+C 0x5B2A vueltas que lleva Jean en ese estado
+C 0x5B2D la primera vez, otro mas
+C 0x5B33 vueltas que lleva Jean en ese estado
+C 0x5B36 uno mas
+L 0x5B3B picot_echa_a_andar
+C 0x5B3B ocho vueltas sin hacer caso
+C 0x5B3D vueltas que Picot anda por el empujon: 8
+L 0x5B40 acaba_el_empujon
+C 0x5B40 Jean, un cuarto atras
+C 0x5B43 atras
+C 0x5B44 guarda la x de Jean, en cuartos de celda
+C 0x5B47 hacia donde mira o cae Jean
+C 0x5B4A Picot, hacia donde se le ha empujado
+C 0x5B4D guarda hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x5B50 guarda el estado de Picot
+C 0x5B53 el nivel de Picot, de 1 a 4: uno por cada 64 de fuerza
+C 0x5B56 desde el nivel 3
+L 0x5B60 no_rueda
+L 0x5B61 apunta_si_rueda
+C 0x5B61 rueda
+C 0x5B66 si Jean puede cambiar de estado (0, no): 1
+C 0x5B69 devuelve 0x35
+L 0x5B6C primeros_pasos_del_empujon
+C 0x5B6C vueltas que lleva Jean en ese estado
+C 0x5B6F en el tercero, un paso adelante
+C 0x5B74 la x de Jean, en cuartos de celda
+C 0x5B78 guarda la x de Jean, en cuartos de celda
+L 0x5B7B dibujos_del_empujon
+C 0x5B7B vueltas que lleva Jean en ese estado
+C 0x5B7E un dibujo cada dos vueltas
+C 0x5B82 0 a la izquierda, 2 a la derecha
+C 0x5B85 cuatro dibujos por lado
+C 0x5B8A dos bytes por direccion
+C 0x5B8B el de Jean
+C 0x5B8F los dos bytes de la tabla, en HL
+C 0x5B93 guarda el dibujo de Jean
+C 0x5B99 dos bytes por direccion
+C 0x5B9A y el de Picot
+C 0x5B9E los dos bytes de la tabla, en HL
+C 0x5BA2 guarda el dibujo de Picot
+C 0x5BA5 devuelve 0
+L 0x5BA7 jean_anda
+C 0x5BA7 hacia donde cae si le dan
+C 0x5BAA guarda hacia donde mira o cae Jean
+C 0x5BB1 guarda hacia donde anda: 255, 0 o 1
+C 0x5BB4 si se ha dejado de empujar
+C 0x5BBB la y de Jean, en cuartos de celda
+C 0x5BBE la y
+C 0x5BBF la x de Jean, en cuartos de celda
+C 0x5BC2 la x
+C 0x5BC3 hacia donde
+C 0x5BC5 o hay pared
+C 0x5BCA si
+L 0x5BCD se_para
+C 0x5BCD devuelve 0x35
+L 0x5BD0 anda_un_paso
+C 0x5BD0 la y de Jean, en cuartos de celda
+C 0x5BD3 la y
+C 0x5BD4 la x de Jean, en cuartos de celda
+C 0x5BD8 si Picot esta delante
+C 0x5BDC no
+C 0x5BDF la y de Picot
+C 0x5BE2 la y de Jean, en cuartos de celda
+C 0x5BE5 a la misma altura
+C 0x5BEA si Jean puede cambiar de estado (0, no): a cero
+C 0x5BED los sonidos pedidos, uno por bit
+C 0x5BF0 el sonido 5
+C 0x5BF2 guarda los sonidos pedidos, uno por bit
+C 0x5BF5 lo empuja
+L 0x5BF8 picot_un_poco_mas_abajo
+C 0x5BF8 la y de Jean, en cuartos de celda
+C 0x5BFB la y de Picot
+C 0x5BFE menos la y de Jean, en cuartos de celda
+C 0x5BFF tres cuartos de celda
+C 0x5C04 devuelve 0x35
+L 0x5C07 baja_a_picot
+C 0x5C07 la y de Picot
+C 0x5C0A uno mas
+L 0x5C0B pon_el_paso
+C 0x5C0B la x de Jean, en cuartos de celda
+C 0x5C0E hacia donde anda: 255, 0 o 1
+C 0x5C11 un cuarto de celda
+C 0x5C12 guarda la x de Jean, en cuartos de celda
+C 0x5C15 un juego de cuatro dibujos para cada lado
+C 0x5C19 si esta llamando a Picot
+C 0x5C1C y otros ocho gritando
+C 0x5C21 cuatro dibujos
+C 0x5C24 los dos bits bajos
+C 0x5C2A dos bytes por direccion
+C 0x5C2B cuatro por lado, y otros cuatro por lado gritando
+C 0x5C2F los dos bytes de la tabla, en HL
+C 0x5C33 guarda el dibujo de Jean
+C 0x5C36 devuelve 0
+L 0x5C38 jean_aterriza Tres vueltas agachado
+C 0x5C38 el paso de Jean, guardado: a cero
+C 0x5C3B vueltas que lleva Jean en ese estado
+C 0x5C3E mira si es otra cosa que 3
+C 0x5C45 si Jean puede cambiar de estado (0, no): 1
+C 0x5C48 si Jean acaba de caer encima de Picot
+C 0x5C4B mira si es cero
+C 0x5C4F si ha caido encima de Picot, Picot anda enseguida
+C 0x5C51 vueltas que Picot lleva esperando: 2
+C 0x5C55 si Jean acaba de caer encima de Picot: a cero
+L 0x5C58 sale_del_aterrizaje
+C 0x5C58 hacia donde se empuja, con la cifra del teclado numerico
+C 0x5C5B mira si es cero
+C 0x5C5F lo que se empuje
+L 0x5C63 mira_si_esta_encima
+C 0x5C63 encima de Picot
+C 0x5C67 no
+C 0x5C6A devuelve 0x30
+L 0x5C6D se_queda_quieto
+C 0x5C6D devuelve 0x35
+L 0x5C70 agachado
+C 0x5C70 1 si Jean esta encima de Picot, casi centrado
+C 0x5C74 no
+C 0x5C77 hacia donde se empuja, con la cifra del teclado numerico
+C 0x5C7A mira si es cero
+C 0x5C7E centrado encima de Picot
+C 0x5C81 vueltas que lleva Jean en ese estado
+C 0x5C84 mira si es cero
+C 0x5C88 la y de Picot
+C 0x5C8B la y
+C 0x5C8C la x de Picot
+C 0x5C8F si Picot no tiene suelo debajo
+C 0x5C92 guarda si Jean acaba de caer encima de Picot
+L 0x5C95 dibujo_del_aterrizaje
+C 0x5C95 el paso de Jean, guardado
+C 0x5C9A vueltas que lleva Jean en ese estado
+C 0x5C9D dos dibujos por lado, mas el paso
+C 0x5CA1 dos bytes por direccion
+C 0x5CA2 jean aterrizando
+C 0x5CA6 los dos bytes de la tabla, en HL
+C 0x5CAA guarda el dibujo de Jean
+C 0x5CAD devuelve 0
+L 0x5CAF encima_de_picot 1 si Jean esta encima de Picot, casi centrado
+C 0x5CAF la y de Jean, en cuartos de celda
+C 0x5CB2 la y de Picot
+C 0x5CB5 menos la y de Jean, en cuartos de celda
+C 0x5CB6 una celda mas arriba
+C 0x5CBB la x de Picot
+C 0x5CBE la x de Jean, en cuartos de celda
+C 0x5CC1 menos la x de Picot
+C 0x5CC3 a un cuarto de lado como mucho
+C 0x5CC8 devuelve 1
+L 0x5CCB no_esta_encima
+C 0x5CCB devuelve 0
+L 0x5CCD jean_cae
+C 0x5CCE 1 si Jean no tiene nada debajo: ni suelo ni Picot
+C 0x5CD3 hay algo debajo?
+C 0x5CD4 no
+C 0x5CD8 la y de Jean, en cuartos de celda
+C 0x5CDB un cuarto de celda abajo
+C 0x5CDC vueltas que lleva Jean en ese estado
+C 0x5CE2 gritando, cuatro mas
+C 0x5CE5 por 4
+C 0x5CE8 dos por lado
+C 0x5CEE dos bytes por direccion
+C 0x5CEF jean cayendo
+C 0x5CF3 los dos bytes de la tabla, en HL
+C 0x5CF7 guarda el dibujo de Jean
+C 0x5CFB si Jean puede cambiar de estado (0, no): a cero
+L 0x5CFF aterriza
+C 0x5CFF devuelve 0x31
+L 0x5D02 jean_montado
+C 0x5D02 el estado de Picot
+C 0x5D05 si Picot esta aterrizando, no se mueve
+C 0x5D0A vueltas que lleva Jean en ese estado
+C 0x5D0D cuatro dibujos
+C 0x5D0F guarda vueltas que lleva Jean en ese estado
+C 0x5D15 dos bytes por direccion
+C 0x5D16 jean montado dibujos
+C 0x5D1A los dos bytes de la tabla, en HL
+C 0x5D1E guarda el dibujo de Jean
+L 0x5D21 sigue_montado
+C 0x5D21 devuelve 0
+L 0x5D23 monta Coloca a Jean encima de Picot; 0 si no cabe
+C 0x5D23 la y de Picot
+C 0x5D26 una celda mas arriba
+C 0x5D28 la y
+C 0x5D29 la x de Picot
+C 0x5D2C si cabe
+C 0x5D30 si
+C 0x5D33 la x de Picot
+C 0x5D36 guarda la x de Jean, en cuartos de celda
+C 0x5D39 la y de Picot
+C 0x5D3E guarda la y de Jean, en cuartos de celda
+C 0x5D41 devuelve 1
+L 0x5D44 no_cabe
+C 0x5D44 devuelve 0
+L 0x5D46 jean_quieto
+C 0x5D46 si esta encima de Picot
+C 0x5D4A no
+C 0x5D4D a montar
+L 0x5D50 dibujo_de_quieto
+C 0x5D50 vueltas que lleva Jean en ese estado
+C 0x5D53 cuatro dibujos
+C 0x5D56 y otros cuatro gritando
+C 0x5D59 por 4
+C 0x5D5F dos bytes por direccion
+C 0x5D60 los cuatro segundos, gritando
+C 0x5D64 los dos bytes de la tabla, en HL
+C 0x5D68 guarda el dibujo de Jean
+C 0x5D6B devuelve 0
+L 0x5D6D jean_golpeado
+C 0x5D70 vueltas que lleva Jean en ese estado
+C 0x5D73 seis vueltas cayendo
+C 0x5D78 llamar a Picot lo levanta
+C 0x5D7F vueltas que lleva Jean en ese estado
+C 0x5D82 o treinta vueltas
+L 0x5D87 se_levanta
+C 0x5D89 si Jean puede cambiar de estado (0, no): 0x35
+L 0x5D8D tirado
+C 0x5D8E si no hay suelo, cae
+C 0x5D92 si
+L 0x5D9A tirado_en_el_aire
+L 0x5D9B cae_tirado
+C 0x5D9B si Jean puede cambiar de estado (0, no): a cero
+C 0x5DA2 la y de Jean, en cuartos de celda
+C 0x5DA5 uno mas
+L 0x5DA6 tirado_en_el_suelo
+C 0x5DA6 0x3E: sigue en el suelo; mientras, los bichos no lo persiguen
+C 0x5DA8 el estado de Jean: 0x3E
+L 0x5DB1 cayendo_del_golpe
+C 0x5DB1 vueltas que lleva Jean en ese estado
+C 0x5DB4 la mitad
+L 0x5DB9 dibujo_del_golpe
+C 0x5DBB dos bytes por direccion
+C 0x5DBC jean golpeado dibujos
+C 0x5DC0 los dos bytes de la tabla, en HL
+C 0x5DC4 guarda el dibujo de Jean
+C 0x5DC7 devuelve 0
+D 0x5DC9 0x5DFF estados_de_picot Tres juegos de nueve rutinas, de 0x30 a 0x38: suelto, llamado y rodando
+F 0x5DC9 w9
+B 0x5DFF ===== PICOT =====
+B 0x5DFF El estado de Picot: 0x30 encima de Jean aplastado, 0x31 aterriza (o bota, rodando), 0x32 cae, 0x33 y 0x35 se da la vuelta, 0x34 y 0x36 anda, 0x38 flota hacia arriba. Suelto va y viene por donde pisa; llamado, busca a Jean; rodando, va deprisa y pega el doble.
+L 0x5DFF paso_de_picot Llama a la rutina de su estado hasta que una diga que sigue
+C 0x5DFF si tiene hueco encima
+C 0x5E02 la y de Picot
+C 0x5E05 la y
+C 0x5E06 la x de Picot
+C 0x5E09 si tiene suelo
+C 0x5E0C guarda si Picot no tiene suelo debajo
+C 0x5E0F rodando
+C 0x5E16 la y de Picot
+C 0x5E1A la y
+C 0x5E1B la x de Picot
+C 0x5E1E si cae justo encima de Jean
+C 0x5E22 no
+C 0x5E25 cuenta como suelo
+C 0x5E26 si Picot no tiene suelo debajo: a cero
+L 0x5E29 juego_rodando
+L 0x5E2E mira_si_lo_llaman
+C 0x5E2E si esta llamando a Picot
+C 0x5E31 mira si es cero
+L 0x5E3A juego_suelto
+L 0x5E3C llama_al_estado
+C 0x5E3D guarda que juego de rutinas de Picot toca: 0 suelto, 9 llamado, 18 rodando
+C 0x5E40 la vuelta, en la pila
+C 0x5E44 el estado de Picot
+C 0x5E47 que juego de rutinas de Picot toca: 0 suelto, 9 llamado, 18 rodando
+C 0x5E4B el estado, desde 0x30
+C 0x5E4F guarda que juego de rutinas de Picot toca: 0 suelto, 9 llamado, 18 rodando
+C 0x5E56 dos bytes por rutina
+C 0x5E57 tres juegos de nueve rutinas, de 0x30 a 0x38: suelto, llamado y rodando
+C 0x5E5B los dos bytes de la tabla
+C 0x5E5F salta
+L 0x5E60 vuelta_de_picot
+C 0x5E60 que juego de rutinas de Picot toca: 0 suelto, 9 llamado, 18 rodando
+C 0x5E63 0: ya esta
+C 0x5E69 el paso de Picot: a cero
+C 0x5E6D otro estado: vuelve a empezar con el
+C 0x5E70 y otra vuelta
+L 0x5E73 pinta_a_picot
+C 0x5E73 el paso de Picot
+C 0x5E76 uno mas
+C 0x5E77 los dos sprites de Picot, sus dibujos y los bloques que se mueven
+D 0x5E7B 0x5E87 bote_rodando_en_y Lo que sube o baja en cada uno de los doce pasos
+F 0x5E7B 12
+L 0x5E87 picot_bota Rodando avanza a botes
+C 0x5E87 el paso de Picot
+C 0x5E8A doce pasos
+C 0x5E90 el paso de Picot: a cero
+L 0x5E93 mira_el_suelo_rodando
+C 0x5E93 con suelo
+C 0x5E9A en el primer paso
+C 0x5EA1 a caer
+L 0x5EA4 sube_rodando
+C 0x5EA4 el paso de Picot
+C 0x5EA7 a mitad de subida
+C 0x5EAC si no tiene hueco
+C 0x5EB3 ya baja
+C 0x5EB5 el paso de Picot: 8
+L 0x5EBB con_suelo_rodando
+C 0x5EBB el paso de Picot
+C 0x5EBE vuelve a empezar el bote
+C 0x5EC4 el paso de Picot: a cero
+L 0x5EC7 da_el_paso_rodando
+C 0x5EC7 el paso de Picot
+C 0x5ECA los dos primeros, en el sitio
+C 0x5ECF el paso de Picot
+C 0x5ED5 lo que sube o baja
+C 0x5ED9 la y de Picot
+C 0x5EDD guarda la y que prueba Picot
+C 0x5EE0 la y
+C 0x5EE2 hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x5EE5 la x de Picot
+C 0x5EE8 mas hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x5EE9 un cuarto de celda adelante
+C 0x5EEB guarda la x que prueba Picot
+C 0x5EEE si cabe
+C 0x5EF4 si
+C 0x5EF7 la x que prueba Picot
+C 0x5EFA y no esta Jean
+C 0x5EFE no
+L 0x5F01 no_pasa_rodando
+C 0x5F01 mira de frente
+C 0x5F05 no
+C 0x5F08 la y de Picot
+C 0x5F0B la y
+C 0x5F0C la x que prueba Picot
+C 0x5F0F si es Jean
+C 0x5F13 si
+C 0x5F16 el paso de Picot
+C 0x5F19 bajando ya
+C 0x5F1E devuelve 0x32
+L 0x5F21 rebota_en_jean
+C 0x5F21 hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+L 0x5F25 se_da_la_vuelta_rodando
+C 0x5F25 hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x5F28 0x34 pasa a 0x36 y al reves
+C 0x5F2A menos hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x5F2B guarda hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x5F2E y si por ese lado tampoco
+C 0x5F32 no
+C 0x5F35 la y de Picot
+C 0x5F38 la y
+C 0x5F39 hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x5F3C la x de Picot
+C 0x5F3F mas hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x5F42 1 si la x (A) y la y (E) estan a menos de una celda de Jean
+C 0x5F46 si
+C 0x5F49 hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x5F4C mira si es otra cosa que 0x34
+C 0x5F51 picot se vuelve 1
+L 0x5F57 dibujo_de_la_vuelta
+C 0x5F57 picot se vuelve 2
+L 0x5F5A encajonado
+C 0x5F5C los dos bytes de la tabla, en HL
+C 0x5F60 guarda el dibujo de Picot
+C 0x5F63 el paso de Picot
+C 0x5F66 uno menos
+C 0x5F67 devuelve 0
+L 0x5F69 solo_sube_o_baja
+C 0x5F69 el paso de Picot
+C 0x5F6C mira si es 6 o mas
+C 0x5F71 si Picot tiene hueco para subir
+C 0x5F74 mira si es cero
+L 0x5F78 cambia_de_altura
+C 0x5F78 la y que prueba Picot
+C 0x5F7B guarda la y de Picot
+L 0x5F81 avanza_rodando
+C 0x5F81 la x que prueba Picot
+C 0x5F84 guarda la x de Picot
+C 0x5F87 la y que prueba Picot
+C 0x5F8A guarda la y de Picot
+L 0x5F8D dibujo_rodando
+C 0x5F8D hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x5F90 hacia la derecha los dibujos van seguidos
+C 0x5F95 el paso de Picot
+C 0x5F98 mira si es cero
+L 0x5F9C dibujos_seguidos
+C 0x5F9C el paso de Picot
+L 0x5FA2 dibujos_al_reves
+C 0x5FA2 el paso de Picot
+C 0x5FA5 y hacia la izquierda, al reves
+C 0x5FA7 menos el paso de Picot
+L 0x5FA8 pon_el_dibujo_rodando
+C 0x5FAB dos bytes por direccion
+C 0x5FAC picot bota dibujos
+C 0x5FB0 los dos bytes de la tabla, en HL
+C 0x5FB4 guarda el dibujo de Picot
+C 0x5FB7 devuelve 0
+L 0x5FB9 mira_el_hueco_de_arriba Apunta si Picot puede subir: ni techo ni Jean encima
+C 0x5FB9 la y de Picot
+C 0x5FBC la y
+C 0x5FBD la x de Picot
+C 0x5FC0 el techo
+C 0x5FC4 no
+C 0x5FC7 la y de Picot
+C 0x5FCB la y
+C 0x5FCC la x de Picot
+C 0x5FCF Jean
+C 0x5FD3 si
+L 0x5FDB no_puede_subir
+L 0x5FDC guarda_si_sube
+C 0x5FDC si Picot tiene hueco para subir: a cero
+L 0x5FE0 jean_esta_mas_arriba 1 si Jean esta mas arriba y hay hueco para ir
+C 0x5FE0 la y de Picot
+C 0x5FE3 la y de Jean, en cuartos de celda
+C 0x5FE6 contra la y de Picot
+C 0x5FEA si Picot tiene hueco para subir
+C 0x5FED mira si es cero
+C 0x5FF1 devuelve 1
+L 0x5FF4 no_esta_mas_arriba
+C 0x5FF4 devuelve 0
+L 0x5FF6 picot_anda
+C 0x5FF6 con suelo
+C 0x5FFD recien empujado, aguanta
+C 0x6004 rodando
+C 0x600B empieza a bajar un bote
+C 0x600D el paso de Picot: 8
+C 0x6012 el estado de Picot: 0x31
+C 0x6015 rodando avanza a botes
+L 0x6019 cae_andando
+C 0x6019 devuelve 0x32
+L 0x601C gasta_el_aguante
+C 0x601C vueltas que Picot anda por el empujon
+C 0x601F uno menos
+L 0x6020 anda_hacia_ahi
+C 0x6020 el estado de Picot
+C 0x6023 guarda hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x6026 un cuarto de celda hacia donde va
+L 0x602A deja_de_flotar_solo
+C 0x602A si no lo llaman, no flota: a caer
+L 0x602D llamado_en_el_aire
+C 0x602D Jean mas arriba?
+C 0x6031 no
+C 0x6034 0x38: a flotar
+L 0x6037 cae_llamado
+C 0x603F se vuelve hacia Jean
+L 0x6042 sigue_cayendo_llamado
+L 0x6044 anda_llamado
+C 0x6044 la y de Jean, en cuartos de celda
+C 0x6047 la y de Picot
+C 0x604A Jean mas abajo
+C 0x604E y sin suelo
+C 0x6055 a caer
+L 0x6058 mira_si_flota
+C 0x6058 1 si Jean esta mas arriba y hay hueco para ir
+C 0x605C no
+C 0x605F a flotar
+L 0x6062 anda_hacia_jean
+C 0x6062 el estado de Picot
+C 0x6065 guarda hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x6068 un cuarto de celda hacia donde va
+L 0x606C picot_flota
+C 0x606C la y de Jean, en cuartos de celda
+C 0x606F la y de Picot
+C 0x6072 contra la y de Jean, en cuartos de celda
+C 0x6073 ha llegado a la altura de Jean
+C 0x6076 si Picot no tiene suelo debajo
+C 0x6079 mira si es cero
+C 0x607D sin suelo: a caer
+L 0x6080 sigue_flotando
+C 0x6080 1 si Jean esta mas arriba y hay hueco para ir
+C 0x6084 no
+C 0x6087 un cuarto de celda arriba
+C 0x608A uno menos
+C 0x608B mirando a Jean
+C 0x608E el paso de Picot
+C 0x6091 cuatro dibujos
+C 0x6093 guarda el paso de Picot
+C 0x6099 dos bytes por direccion
+C 0x609A picot flota dibujos
+C 0x609E los dos bytes de la tabla, en HL
+C 0x60A2 guarda el dibujo de Picot
+C 0x60A5 devuelve 0
+L 0x60A7 deja_de_flotar
+C 0x60A7 hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+L 0x60AB picot_cae
+C 0x60AB ya hay suelo
+C 0x60B2 0x31: aterriza
+L 0x60B5 mira_si_cae_sobre_jean
+C 0x60B5 la y de Picot
+C 0x60B9 la y
+C 0x60BA la x de Picot
+C 0x60BD Jean, justo debajo
+C 0x60C1 no
+C 0x60C4 y con los pies en el suelo
+C 0x60C8 si
+C 0x60CC vueltas que lleva Jean en ese estado: a cero
+C 0x60CF si Jean puede cambiar de estado (0, no): a cero
+C 0x60D2 0x3F: aplastado
+C 0x60D4 el estado de Jean: 0x3F
+C 0x60D7 0x30: y Picot encima
+L 0x60DA baja_un_cuarto
+C 0x60DA la y de Picot
+C 0x60DD uno mas
+L 0x60DE dibujo_cayendo
+C 0x60DE si Picot rueda
+C 0x60E1 mira si es cero
+C 0x60E5 rodando, ocho dibujos por lado
+C 0x60EA guarda el paso de Picot
+C 0x60EE hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x60F1 por 4
+C 0x60F9 dos bytes por direccion
+C 0x60FA ocho por lado, y otros ocho con los de volverse
+C 0x60FE los dos bytes de la tabla, en HL
+L 0x6105 dibujo_cayendo_suelto
+C 0x6105 el paso de Picot
+C 0x6108 los dos bits bajos
+C 0x610D dos bytes por direccion
+C 0x610E picot cayendo
+C 0x6112 los dos bytes de la tabla, en HL
+L 0x6116 guarda_el_dibujo_cayendo
+C 0x6116 guarda el dibujo de Picot
+C 0x6119 devuelve 0
+L 0x611B picot_encima_de_jean
+C 0x611B el paso de Picot
+C 0x611E baja cuatro cuartos
+C 0x6123 la y de Picot
+C 0x6126 uno mas
+L 0x612A se_menea
+C 0x612A el paso de Picot
+C 0x612D y se menea, de 9 a 12
+C 0x6134 el paso de Picot: 9
+L 0x6137 dibujo_encima_de_jean
+C 0x6137 el paso de Picot
+C 0x613D dos bytes por direccion
+C 0x613E picot encima dibujos
+C 0x6142 los dos bytes de la tabla, en HL
+C 0x6146 guarda el dibujo de Picot
+C 0x6149 devuelve 0
+L 0x614B picot_aterriza
+C 0x614B el paso de Picot
+C 0x614E baja dos cuartos
+C 0x6153 la y de Picot
+C 0x6156 uno mas
+L 0x615A se_estira
+C 0x615A y sube uno
+C 0x615D uno menos
+C 0x615E si Picot tiene hueco para subir
+C 0x6161 mira si es cero
+C 0x6165 si Jean esta encima
+C 0x6168 la y de Picot
+C 0x616B menos la y de Jean, en cuartos de celda
+C 0x6173 la y de Picot
+C 0x6176 lo sube con el
+C 0x6178 guarda la y de Jean, en cuartos de celda
+L 0x617B acaba_de_aterrizar
+C 0x617B tres vueltas
+C 0x617E mira si es otra cosa que 3
+C 0x6183 el estado de Jean
+C 0x6186 mira si es otra cosa que 0x30
+C 0x618B Jean ya puede moverse
+C 0x618D si Jean puede cambiar de estado (0, no): 1
+C 0x6190 apunta si Picot puede subir: ni techo ni Jean encima
+C 0x6194 si Picot no tiene suelo debajo: a cero
+C 0x6197 a andar hacia donde iba
+L 0x619B sigue_aterrizando
+C 0x619B si Jean va montado
+C 0x619E mira si es otra cosa que 0x30
+C 0x61A4 si Jean puede cambiar de estado (0, no): a cero
+C 0x61A7 el paso de Picot
+C 0x61AD dos bytes por direccion
+C 0x61AE jean montado aterriza
+C 0x61B1 el dibujo de Jean, que se agacha con el
+C 0x61B2 los dos bytes de la tabla, en HL
+C 0x61B6 guarda el dibujo de Jean
+L 0x61B9 dibujo_de_aterrizar
+C 0x61B9 el paso de Picot
+C 0x61BF dos bytes por direccion
+C 0x61C0 picot aterriza dibujos
+C 0x61C4 los dos bytes de la tabla, en HL
+C 0x61C8 guarda el dibujo de Picot
+C 0x61CB devuelve 0
+L 0x61CD anda_un_paso_picot Un cuarto de celda hacia donde va. Si no puede, se da la vuelta
+C 0x61CE la y de Picot
+C 0x61D5 menos 0x35: 255 o 1
+C 0x61D6 la x de Picot
+C 0x61D9 la x a la que va
+C 0x61DB si Jean esta delante
+C 0x61E0 no
+C 0x61E3 quieto?
+C 0x61E6 mira si es otra cosa que 0x35
+C 0x61EB lo tira al suelo, sin quitarle fuerza
+C 0x61ED el estado de Jean: 0x3D
+C 0x61F0 el sonido 4
+C 0x61F5 guarda los sonidos pedidos, uno por bit
+C 0x61F8 hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x61FB guarda hacia donde mira o cae Jean
+C 0x61FF vueltas que lleva Jean en ese estado: a cero
+C 0x6202 si Jean puede cambiar de estado (0, no): a cero
+L 0x6205 tira_a_jean
+C 0x6205 devuelve 0x33
+L 0x6208 mira_la_pared
+C 0x6209 si hay pared
+C 0x620E si
+C 0x6211 si Picot rueda
+C 0x6214 rodando, un bote: 0x31
+L 0x621A avanza_picot
+C 0x621A la x de Picot
+C 0x621E un cuarto
+C 0x6221 si Picot rueda
+C 0x6224 mira si es cero
+C 0x6228 el paso de Picot
+C 0x622B rodando, ocho dibujos por lado
+C 0x622D guarda el paso de Picot
+C 0x6231 hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x6234 por 4
+C 0x623C dos bytes por direccion
+C 0x623D ocho por lado, y otros ocho con los de volverse
+C 0x6241 los dos bytes de la tabla, en HL
+L 0x6248 dibujo_andando
+C 0x6248 el paso de Picot
+C 0x624B cuatro dibujos
+C 0x624D guarda el paso de Picot
+C 0x6251 y otros cuatro sin suelo
+C 0x6254 por 4
+C 0x6261 picot anda derecha
+L 0x6267 dibujos_a_la_izquierda_picot
+C 0x6267 picot anda izquierda
+L 0x626A busca_el_dibujo_andando
+C 0x626C los dos bytes de la tabla, en HL
+L 0x6270 guarda_el_dibujo_andando
+C 0x6270 guarda el dibujo de Picot
+C 0x6273 devuelve 0
+L 0x6275 picot_acaba_la_vuelta
+C 0x6275 el paso de Picot
+C 0x6278 tres vueltas
+C 0x627D si por ese lado se puede
+C 0x6281 no
+C 0x6284 la y de Picot
+C 0x6287 la y
+C 0x6288 hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x628B la x de Picot
+C 0x628E mas hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x6291 y no esta Jean
+C 0x6295 si
+C 0x6298 hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+L 0x629C mira_al_otro_lado
+C 0x629C hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x629F 0x34 pasa a 0x36 y al reves
+C 0x62A1 menos hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x62A2 guarda hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+L 0x62A6 dibujo_de_volverse
+C 0x62A6 el paso de Picot
+C 0x62AE hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x62B1 mira si es otra cosa que 0x34
+C 0x62B6 picot se vuelve 3
+L 0x62BC dibujo_de_volverse_al_reves
+C 0x62BC picot se vuelve 4
+L 0x62BF pon_el_dibujo_de_volverse
+C 0x62C0 los dos bytes de la tabla, en HL
+C 0x62C4 guarda el dibujo de Picot
+C 0x62C7 devuelve 0
+L 0x62C9 picot_empieza_la_vuelta
+C 0x62C9 el paso de Picot
+C 0x62CC tres vueltas
+C 0x62D1 y la otra mitad
+L 0x62D4 dibujo_del_giro
+C 0x62D4 el paso de Picot
+C 0x62DC hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x62DF mira si es otra cosa que 0x36
+C 0x62E4 picot se vuelve 1
+L 0x62EA dibujo_del_giro_al_reves
+C 0x62EA picot se vuelve 2
+L 0x62ED pon_el_dibujo_del_giro
+C 0x62EE los dos bytes de la tabla, en HL
+C 0x62F2 guarda el dibujo de Picot
+C 0x62F5 devuelve 0
+L 0x62F7 pegado_a_picot 1 si Jean esta al lado de Picot, o encima o debajo: entonces no se le llama
+C 0x62F7 la y de Jean, en cuartos de celda
+C 0x62FA la y de Picot
+C 0x62FD a la misma altura
+C 0x6301 la x de Picot
+C 0x6304 la x de Jean, en cuartos de celda
+C 0x6307 menos la x de Picot
+C 0x6308 a una celda como mucho
+C 0x630F devuelve 1
+L 0x6312 lejos_de_lado
+C 0x6312 devuelve 0
+L 0x6314 mira_en_vertical
+C 0x6314 la x de Jean, en cuartos de celda
+C 0x6317 la x de Picot
+C 0x631A en la misma columna
+C 0x631E la y de Picot
+C 0x6321 la y de Jean, en cuartos de celda
+C 0x6324 menos la y de Picot
+C 0x6325 a una celda como mucho
+C 0x632C devuelve 1
+L 0x632F lejos_en_vertical
+C 0x632F devuelve 0
+L 0x6331 ni_uno_ni_otro
+C 0x6331 devuelve 0
+L 0x6333 vuelve_a_picot Lo deja mirando hacia donde esta Jean
+C 0x6333 la x de Picot
+C 0x6336 la x de Jean, en cuartos de celda
+C 0x6339 contra la x de Picot
+C 0x633A en la misma columna, como estaba
+C 0x633B la x de Jean, en cuartos de celda
+C 0x633E la x de Picot
+C 0x6341 contra la x de Jean, en cuartos de celda
+L 0x634A jean_a_la_derecha
+L 0x634B pon_hacia_donde
+C 0x634C 0x34 o 0x36
+C 0x634E guarda hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x6352 el lado contrario
+C 0x6355 el estado de Picot
+C 0x6358 si iba hacia alli
+C 0x635A 0x35: se da la vuelta
+C 0x635C el estado de Picot: 0x35
+C 0x6360 el paso de Picot: a cero
+L 0x6364 puede_seguir 1 si Picot no tiene pared delante
+C 0x6364 la y de Picot
+C 0x6367 la y
+C 0x6368 la x de Picot
+C 0x636B la x
+C 0x636C hacia donde va Picot: 0x34 izquierda, 0x36 derecha
+C 0x6371 1 si desde la x (E) y la y (C) no hay pared hacia ese lado (A)
+D 0x6375 0x6378 dibujos_al_morir El estallido de los bichos: tres dibujos
+F 0x6375 3
+D 0x6378 0x6388 dibujos_de_los_bichos Ocho por juego: cuatro hacia la derecha y cuatro hacia la izquierda. El segundo juego, para las especies altas
+F 0x6378 8
+D 0x6388 0x63B0 dibujos_de_las_chispas Dos por especie, de la 0x10 a la 0x23
+F 0x6388 2
+D 0x63B0 0x63CE rutinas_de_las_especies Como se mueve cada especie: 0 a 2 vuelan, 3 y 4 van y vienen, 5 a 14 andan, caen y suben
+F 0x63B0 w5
+B 0x63CE ===== BICHOS =====
+B 0x63CE Veinte bytes por bicho desde 0xEC45: x, y, de donde salen, donde estan pintados, rumbo, paso, hacia donde van, cuenta, especie, recorrido, fuerza, aturdimiento, dibujo y su numero. Las especies 0 a 14 son bichos; de la 0x10 a la 0x23, las chispas que sueltan los bloques.
+L 0x63CE mueve_el_bicho Mueve el bicho HL y mira si choca. 0 si acaba de morir
+C 0x63CE dos cambios que se anulan
+C 0x63D0 guarda el bicho que se esta moviendo
+C 0x63D4 mientras no se diga otra cosa, choca
+C 0x63D6 si el bicho puede chocar: 1
+C 0x63D9 copia sus campos a variables fijas
+C 0x63DA guarda la x del bicho
+C 0x63DD la y
+C 0x63E0 su y
+C 0x63E2 guarda la y del bicho
+C 0x63E5 la especie
+C 0x63E8 su especie
+C 0x63EA guarda la especie del bicho
+C 0x63ED el paso
+C 0x63F0 su paso
+C 0x63F2 guarda el paso del bicho
+C 0x63F5 hacia donde va
+C 0x63F8 hacia donde va
+C 0x63FA guarda hacia donde va el bicho
+C 0x63FD la especie del bicho
+C 0x6403 lo que quita al tocar
+C 0x6407 el dano de su especie
+C 0x6408 guarda el dano que hace esa especie
+C 0x640B el rumbo
+C 0x6410 su rumbo
+C 0x6413 0x14: muriendo
+C 0x6419 el estallido, y al acabar, los puntos
+L 0x641D mira_la_clase
+C 0x641D la especie del bicho
+C 0x6421 0x10 en adelante, una chispa
+C 0x6426 la especie del bicho
+C 0x642B las chispas: esperan, salen de su bloque y se apagan
+L 0x6431 mueve_un_bicho
+C 0x6431 la vuelta, en la pila
+C 0x6435 la especie del bicho
+C 0x643B dos bytes por direccion
+C 0x643C dos bytes por especie
+C 0x6440 los dos bytes de la tabla
+C 0x6444 hacia donde va el bicho
+C 0x6447 salta a su rutina, con la direccion en A
+L 0x6448 vuelta_del_bicho
+C 0x644B la especie del bicho
+C 0x644E las especies altas
+C 0x6453 la especie del bicho
+C 0x6456 mira si es 0x0F o mas
+L 0x6460 bicho_bajo
+L 0x6461 busca_el_dibujo_del_bicho
+C 0x6464 por 8
+C 0x6468 ocho por juego: cuatro hacia la derecha y cuatro hacia la izquierda
+L 0x646D mira_los_choques
+C 0x646E el dibujo
+C 0x6473 el paso
+C 0x6477 el paso del bicho
+C 0x647C si esta aturdido
+C 0x6486 vueltas aturdido
+C 0x648A una vuelta menos
+L 0x648E mira_si_choca
+C 0x648E si el bicho puede chocar
+C 0x6491 mira si es cero
+C 0x6495 la y del bicho
+C 0x6498 la y
+C 0x6499 la x del bicho
+C 0x649C con Picot?
+C 0x64A0 si
+C 0x64A3 la especie del bicho
+C 0x64A6 las altas ocupan dos celdas
+C 0x64AB la especie del bicho
+C 0x64AE mira si es 0x0F o mas
+C 0x64B3 la y del bicho
+C 0x64B6 la de arriba
+C 0x64B8 la y
+C 0x64B9 la x del bicho
+C 0x64BC 1 si la x (A) y la y (E) estan a menos de una celda de Picot
+C 0x64C0 no
+L 0x64C3 choca_con_picot
+C 0x64C3 los sonidos pedidos, uno por bit
+C 0x64C6 el sonido 3
+C 0x64C8 guarda los sonidos pedidos, uno por bit
+C 0x64CB el estado de Picot
+C 0x64CE si andaba o caia
+C 0x64D3 si Picot rueda
+C 0x64D6 mira si es cero
+C 0x64DB el paso de Picot: a cero
+C 0x64DE se da la vuelta
+C 0x64E0 el estado de Picot: 0x35
+L 0x64E3 dano_al_bicho
+C 0x64E3 volando
+C 0x64EA el nivel de Picot, de 1 a 4: uno por cada 64 de fuerza
+C 0x64ED el bicho pierde el doble del nivel, y Picot nada
+C 0x64EF la fuerza del bicho
+C 0x64F3 guarda la fuerza del bicho
+L 0x64F9 pelea_con_picot
+C 0x64F9 rodando
+C 0x64FD el dano que hace esa especie
+C 0x6500 Picot pierde la mitad
+C 0x6503 cambia el signo
+C 0x6505 A, con signo, a la fuerza de Picot
+C 0x6508 el bicho pierde su nivel
+C 0x650C el nivel de Picot, de 1 a 4: uno por cada 64 de fuerza
+C 0x650F o el doble
+C 0x6513 la fuerza del bicho
+C 0x6517 guarda la fuerza del bicho
+L 0x651A aturdido
+C 0x651A el bicho que se esta moviendo
+C 0x651D vueltas aturdido
+C 0x6521 cuatro vueltas
+L 0x6526 mira_a_jean
+C 0x6526 el estado de Jean
+C 0x6529 empujando, muerto o tirado, no
+C 0x652E la y del bicho
+C 0x6531 la y
+C 0x6532 la x del bicho
+C 0x6535 con Jean?
+C 0x6539 si
+C 0x653C la especie del bicho
+C 0x653F las altas, tambien por arriba
+C 0x6544 la especie del bicho
+C 0x6547 mira si es 0x0F o mas
+C 0x654C la y del bicho
+C 0x6551 la y
+C 0x6552 la x del bicho
+C 0x6555 1 si la x (A) y la y (E) estan a menos de una celda de Jean
+C 0x6559 no
+L 0x655C choca_con_jean
+C 0x655C la cosa 1: no le hacen nada
+C 0x6563 la fuerza que le quita
+C 0x6566 cambia el signo
+C 0x6568 A, con signo, a la fuerza de Jean
+C 0x656B sin fuerza
+C 0x656F 0x3D: al suelo
+C 0x6571 el estado de Jean: 0x3D
+C 0x6574 los sonidos pedidos, uno por bit
+C 0x6577 el sonido 4
+C 0x6579 guarda los sonidos pedidos, uno por bit
+L 0x657F mata_a_jean
+C 0x657F 0x3B: muerto
+C 0x6581 el estado de Jean: 0x3B
+L 0x6584 hacia_donde_cae
+C 0x6584 hacia donde va el bicho
+C 0x6587 hacia donde iba el bicho
+C 0x6589 guarda hacia donde mira o cae Jean
+C 0x658D vueltas que lleva Jean en ese estado: a cero
+C 0x6590 si Jean puede cambiar de estado (0, no): a cero
+C 0x6593 si Jean acaba de caer encima de Picot: a cero
+L 0x6596 mira_si_muere
+C 0x6596 la especie del bicho
+C 0x6599 una chispa se apaga al tocar
+C 0x659E la fuerza del bicho
+C 0x65A1 0, o pasado por debajo de 0
+C 0x65A2 mira si es menos de 0x65
+L 0x65A7 empieza_a_morir
+C 0x65A9 la fuerza del bicho: 1
+C 0x65AC 0x14: muriendo
+C 0x65AE el rumbo del bicho; 0x14, muriendo: 0x14
+C 0x65B1 el bicho que se esta moviendo
+C 0x65B4 el paso
+L 0x65BD rebota
+C 0x65BD la especie del bicho
+C 0x65C0 los que vuelan, otro rumbo
+C 0x65C5 hacia donde va el bicho
+C 0x65C8 los demas, al reves
+C 0x65CA guarda hacia donde va el bicho
+L 0x65D0 cambia_el_rumbo
+C 0x65D0 el rumbo del bicho; 0x14, muriendo
+C 0x65D5 guarda el rumbo del bicho; 0x14, muriendo
+L 0x65D8 guarda_los_campos
+C 0x65D8 la x del bicho
+C 0x65DD la y
+C 0x65E1 la y del bicho
+C 0x65E5 hacia donde va
+C 0x65E9 hacia donde va el bicho
+C 0x65ED el rumbo
+C 0x65F1 el rumbo del bicho; 0x14, muriendo
+C 0x65F5 la fuerza
+C 0x65F9 la fuerza del bicho
+C 0x65FD 1: sigue
+L 0x6600 anda_el_bicho Media celda a la derecha o a la izquierda, segun A. 1 si ha podido
+C 0x6601 la y del bicho
+C 0x6605 la x del bicho
+C 0x660B si hay pared
+C 0x6611 no
+C 0x6614 la y del bicho
+C 0x6617 la y
+C 0x6618 la x del bicho
+C 0x661D o esta otro bicho
+C 0x6622 no
+L 0x6625 no_anda
+C 0x6625 devuelve 0
+L 0x6627 si_anda
+C 0x6629 la x del bicho
+C 0x662C mas la x del bicho
+C 0x662D guarda la x del bicho
+C 0x6630 devuelve 1
+L 0x6633 sube_el_bicho Media celda arriba. 1 si ha podido
+C 0x6633 la y del bicho
+C 0x6636 la y
+C 0x6637 la x del bicho
+C 0x663A si hay techo
+C 0x663E no
+C 0x6641 la y del bicho
+C 0x6646 la y
+C 0x6647 la x del bicho
+C 0x664A u otro bicho
+C 0x664E no
+L 0x6651 no_sube
+C 0x6651 devuelve 0
+L 0x6653 si_sube
+C 0x6653 la y del bicho
+C 0x6658 guarda la y del bicho
+C 0x665B devuelve 1
+L 0x665E baja_el_bicho Media celda abajo. 1 si ha podido
+C 0x665E la y del bicho
+C 0x6661 la y
+C 0x6662 la x del bicho
+C 0x6665 si hay suelo
+C 0x6669 no
+C 0x666C la y del bicho
+C 0x6671 la y
+C 0x6672 la x del bicho
+C 0x6675 u otro bicho
+C 0x6679 no
+L 0x667C no_baja
+C 0x667C devuelve 0
+L 0x667E si_baja
+C 0x667E la y del bicho
+C 0x6683 guarda la y del bicho
+C 0x6686 devuelve 1
+L 0x6689 mueve_en_los_dos Lo mueve 2A en x y E en y, si cabe
+C 0x668A la y del bicho
+C 0x668E la y
+C 0x668F la x del bicho
+C 0x6692 el doble
+C 0x6694 guarda la x que se prueba
+C 0x6698 si esta macizo
+C 0x669D si
+C 0x66A0 la x que se prueba
+C 0x66A4 o hay otro bicho
+C 0x66A9 no
+L 0x66AC no_cabe_ahi
+C 0x66AC devuelve 0
+L 0x66AE cabe_ahi
+C 0x66AE la x que se prueba
+C 0x66B1 guarda la x del bicho
+C 0x66B5 guarda la y del bicho
+C 0x66B8 devuelve 1
+L 0x66BB se_muere El estallido, y al acabar, los puntos
+C 0x66BC el paso del bicho
+C 0x66BF dos vueltas
+C 0x66C4 la especie del bicho
+C 0x66CA lo que valia su especie
+C 0x66CF guarda la fuerza del bicho
+C 0x66D2 la especie del bicho
+C 0x66D5 las chispas no dan nada
+C 0x66DA la fuerza del bicho
+C 0x66DD tres veces
+C 0x66DE por tres
+C 0x66E1 fuerza para Picot
+C 0x66E4 una vez
+C 0x66E7 y esas centenas de puntos
+C 0x66EB su y
+C 0x66EE fuera de la pantalla
+C 0x66F1 su fuerza
+C 0x66F5 0: ya no esta
+L 0x66F8 vuelve_la_chispa
+C 0x66F8 la espera, otra vez
+C 0x66FB la espera de su especie
+C 0x66FC la fuerza del bicho
+C 0x6700 la x de donde sale
+C 0x6703 y a su sitio
+C 0x6706 y la x pintada
+C 0x670B la y de donde sale
+C 0x6710 y la y
+C 0x6715 la y donde esta pintado
+C 0x6719 la y pintada
+C 0x671A el rumbo
+C 0x671E quieta
+C 0x6720 devuelve 0
+L 0x6722 dibujo_del_estallido
+C 0x6722 el paso
+C 0x6726 un paso mas
+C 0x6729 desde cero
+C 0x672C el estallido de los bichos: tres dibujos
+C 0x6731 el dibujo
+C 0x6736 devuelve 1
+D 0x6739 0x6751 rumbos_del_volador Ocho rumbos: lo que avanza en x, en y, y hacia donde mira
+F 0x6739 8
+L 0x6751 mueve_volador Especies 0 a 2: vuelan buscando a Jean
+C 0x6752 el rumbo hacia Jean
+C 0x6755 guarda el rumbo del volador, de 0 a 7
+C 0x6758 cuatro intentos
+L 0x675A otro_rumbo
+C 0x675E guarda el rumbo del volador, de 0 a 7
+C 0x6761 ocho rumbos
+C 0x6767 lo que avanza en y
+C 0x676B la y
+C 0x676C el rumbo del volador, de 0 a 7
+C 0x6774 y en x
+C 0x6778 la x
+C 0x6779 prueba
+C 0x6781 el rumbo del volador, de 0 a 7
+C 0x6784 cinco mas alla
+C 0x6786 guarda el rumbo del volador, de 0 a 7
+C 0x6789 y otra vuelta
+L 0x678C guarda_el_rumbo
+C 0x678C el rumbo del volador, de 0 a 7
+C 0x6791 guarda el rumbo del bicho; 0x14, muriendo
+C 0x6797 hacia donde mira
+C 0x679C guarda hacia donde va el bicho
+C 0x67A3 el paso del bicho
+C 0x67A6 cuatro dibujos
+D 0x67AA 0x67BA rumbos_sin_uso Cambian el rumbo si 0x67BA se llama con A distinto de cero, y solo la llama 0x6752, con cero
+F 0x67AA 8
+L 0x67BA busca_a_jean El rumbo hacia Jean; el de antes si esta encima de el, si toca seguir recto o con la cosa 2
+C 0x67BA guarda el rumbo del volador, guardado
+C 0x67BF la x del bicho
+C 0x67C2 la distancia en x
+C 0x67C5 menos la x del bicho
+C 0x67C8 Jean a la izquierda
+L 0x67D2 mira_si_a_la_derecha
+C 0x67D2 en la misma columna
+C 0x67D7 a la derecha
+L 0x67D9 mira_la_altura
+C 0x67D9 la distancia en y
+C 0x67DC la y de Jean, en cuartos de celda
+C 0x67DF menos la y del bicho
+C 0x67E2 Jean mas arriba
+C 0x67E8 3 mas
+L 0x67EE mira_si_mas_abajo
+C 0x67F3 mas abajo
+C 0x67F4 6 mas
+L 0x67F7 mira_si_persigue
+C 0x67F7 la cosa 2: no lo buscan
+C 0x67FE el paso del bicho
+C 0x6802 cuatro vueltas de cada ocho sigue recto
+C 0x6807 a Jean tirado no lo buscan
+C 0x680A mira si es 0x3E
+C 0x680F encima de el
+L 0x6815 el_mismo_rumbo
+C 0x6815 el rumbo del bicho; 0x14, muriendo
+L 0x6819 rumbo_nuevo
+C 0x6819 el rumbo del volador, guardado
+C 0x681C mira si es cero
+C 0x6821 por 8
+C 0x6828 cambian el rumbo si 0x67BA se llama con A distinto de cero, y solo la llama 0x6752, con cero
+C 0x682B tabla sin uso
+L 0x682E devuelve_el_rumbo
+L 0x6830 mueve_la_chispa Las chispas: esperan, salen de su bloque y se apagan
+C 0x6831 que chispa es
+C 0x6835 la fuerza del bicho
+C 0x6838 1: ya ha salido
+C 0x683C desde la 0x0C recorren los bloques
+C 0x6842 el bicho que toca
+C 0x6845 cuanto recorre o sube
+C 0x684A cuanto recorre
+C 0x684D ha llegado al final
+C 0x6852 el paso del bicho: a cero
+C 0x6855 vuelve
+C 0x6858 cambia el signo
+C 0x685A guarda hacia donde va el bicho
+L 0x6860 recorre_los_bloques
+C 0x6861 desde la 0x10, en vertical
+C 0x6866 hacia donde va el bicho
+C 0x6869 media celda a la derecha o a la izquierda, segun A
+L 0x686F recorre_en_vertical
+C 0x686F hacia donde va el bicho
+C 0x6876 media celda abajo
+L 0x687C recorre_hacia_arriba
+C 0x687C media celda arriba
+L 0x687F mira_si_se_apaga
+L 0x6886 sale_volando
+C 0x6887 de la 0 a la 7, hasta que choquen
+C 0x688F lo que avanza en y
+C 0x6894 la y
+C 0x6898 y en x
+C 0x689C la x
+C 0x689D lo mueve 2A en x y E en y, si cabe
+L 0x68A4 se_apaga
+C 0x68A5 el paso del bicho: a cero
+C 0x68A8 muere
+C 0x68AA el rumbo del bicho; 0x14, muriendo: 0x14
+C 0x68AD el estallido
+L 0x68B0 un_golpe
+C 0x68B0 el paso del bicho
+C 0x68B3 de la 8 a la 0x0B, dos vueltas en el sitio
+C 0x68BA el rumbo del bicho; 0x14, muriendo: 0x14
+L 0x68C0 espera_para_salir
+C 0x68C0 la fuerza del bicho
+C 0x68C3 2: le toca salir
+C 0x68CB desde el lado de su bloque
+C 0x68CF hacia donde sale, en y
+C 0x68D2 la y
+C 0x68D5 hacia donde sale cada chispa
+C 0x68D8 y en x
+C 0x68D9 la x
+C 0x68DB si no hay sitio, espera
+C 0x68E0 y ya esta fuera
+C 0x68E3 uno menos
+C 0x68E5 el paso del bicho: a cero
+C 0x68E8 la x del bicho
+C 0x68EB el bicho que toca
+C 0x68F1 la x pintada
+C 0x68F2 y no viene de ningun lado
+C 0x68F3 la y del bicho
+C 0x68F6 el bicho que toca
+C 0x68F9 la y donde esta pintado
+C 0x68FD la y pintada
+C 0x68FE que chispa es
+C 0x6901 hacia donde empieza
+C 0x6906 la mitad de las especies, al reves
+L 0x6910 empieza_hacia_delante
+L 0x6912 pon_hacia_donde_empieza
+C 0x6912 hacia donde va el bicho: 1
+L 0x6918 espera_apagada
+C 0x6918 una vuelta menos
+C 0x691B uno menos
+C 0x691C ni choca ni se ve
+C 0x691D si el bicho puede chocar: a cero
+L 0x6921 dibujo_de_la_chispa
+C 0x6921 que chispa es
+L 0x692E chispa_que_sale
+C 0x692E el paso del bicho
+L 0x6931 busca_el_dibujo_de_la_chispa
+C 0x6938 dos por especie
+C 0x693A dos por especie, de la 0x10 a la 0x23
+L 0x6940 mueve_vigilante Especies 3 y 4: van y vienen sin caerse
+C 0x6941 la y del bicho
+C 0x6944 la y
+C 0x6945 la x del bicho
+C 0x694B si se acaba el suelo
+C 0x6956 si no hay pared
+L 0x695D vuelve_atras
+C 0x695D hacia donde va el bicho
+C 0x6960 cambia el signo
+C 0x6962 guarda hacia donde va el bicho
+L 0x6965 dibujo_del_vigilante
+C 0x6965 el paso del bicho
+C 0x6968 los dos bits bajos
+D 0x6970 0x6974 bote Lo que sube y baja en cada bote
+F 0x6970 4
+L 0x6974 mueve_andador Especies 5 a 14: andan, caen y suben a por Jean
+C 0x6974 guarda el paso del que anda, guardado
+C 0x6977 5: subiendo
+C 0x697A mira si es otra cosa que 5
+C 0x697F el bicho que toca
+C 0x6982 cuanto recorre o sube
+C 0x6986 el paso del bicho
+C 0x6989 lo que le falta
+C 0x698F si no hay sitio, a caer
+C 0x6992 media celda arriba
+L 0x6999 deja_de_subir
+C 0x699B el rumbo del bicho; 0x14, muriendo: 6
+L 0x699E sale_de_la_subida
+C 0x69A0 al llegar arriba, un paso de lado
+C 0x69A5 el paso del que anda, guardado
+C 0x69A8 media celda a la derecha o a la izquierda, segun A
+C 0x69B1 el rumbo del bicho; 0x14, muriendo: 6
+L 0x69B4 dibujo_de_la_subida
+L 0x69BF dibujo_de_la_subida_2
+L 0x69C0 pon_el_dibujo_de_la_subida
+C 0x69C1 el paso del que anda, guardado
+L 0x69C9 anda_o_bota
+C 0x69C9 la especie del bicho
+C 0x69CC las especies 5, 6 y 7 van a botes
+C 0x69D1 la especie del bicho
+C 0x69D4 mira si es 8 o mas
+C 0x69D9 el paso del bicho
+C 0x69DC los dos bits bajos
+C 0x69DE a medio bote
+L 0x69E1 mira_si_cae
+C 0x69E1 si no hay suelo, cae
+C 0x69EA el paso del bicho: 3
+L 0x69F0 mira_si_sube
+C 0x69F0 justo en una celda
+C 0x69F3 los dos bits bajos
+C 0x69F8 la y del bicho
+C 0x69FB los dos bits bajos
+C 0x6A00 la y del bicho
+C 0x6A03 y Jean mas arriba
+C 0x6A06 contra la y del bicho
+C 0x6A0A el paso del que anda, guardado
+C 0x6A0D si hay por donde subir
+L 0x6A14 anda_de_lado
+C 0x6A14 la especie del bicho
+C 0x6A17 mira si es menos de 5
+C 0x6A1C la especie del bicho
+C 0x6A1F mira si es menos de 8
+L 0x6A24 un_paso_andando
+C 0x6A24 el paso del que anda, guardado
+C 0x6A27 si no puede
+C 0x6A2E se da la vuelta
+C 0x6A31 cambia el signo
+C 0x6A33 guarda hacia donde va el bicho
+L 0x6A39 un_bote
+C 0x6A39 el paso del que anda, guardado
+C 0x6A3C media celda a la derecha o a la izquierda, segun A
+C 0x6A43 media celda abajo
+C 0x6A4A hacia donde va el bicho
+C 0x6A4D cambia el signo
+C 0x6A4F guarda hacia donde va el bicho
+L 0x6A52 acaba_el_bote
+C 0x6A54 el paso del bicho: 3
+L 0x6A5A altura_del_bote
+C 0x6A5A el paso del bicho
+C 0x6A5D los dos bits bajos
+C 0x6A62 lo que sube y baja en cada bote
+C 0x6A66 la y
+C 0x6A68 lo mueve 2A en x y E en y, si cabe
+L 0x6A6B dibujo_del_andador
+C 0x6A6B el paso del bicho
+C 0x6A6E los dos bits bajos
+C 0x6A71 el paso del que anda, guardado
+L 0x6A78 busca_por_donde_subir Mira hasta tres celdas hacia arriba: hueco para subir y, al lado, donde pisar. 1 si lo hay
+C 0x6A80 guarda una celda a un lado u otro
+C 0x6A88 el borde de la derecha
+L 0x6A8D borde_de_la_izquierda
+L 0x6A8E mira_el_borde
+C 0x6A8E la x del bicho
+C 0x6A91 contra la x del bicho
+C 0x6A95 devuelve 0
+L 0x6A97 celda_del_bicho
+C 0x6A97 la y del bicho
+C 0x6A9A guarda la y que sube probando
+C 0x6A9E su celda
+C 0x6AA1 entre 4
+C 0x6AA3 a celdas
+C 0x6AA7 por 4
+C 0x6AA8 16 por fila
+C 0x6AAD el mapa de celdas: 16 por fila; con el bit 7, macizo
+C 0x6AB1 guarda la celda que mira hacia arriba
+C 0x6AB5 cuantas celdas sube: a cero
+L 0x6AB8 una_celda_mas_arriba
+C 0x6AB8 tres como mucho
+C 0x6ABD la celda que mira hacia arriba
+C 0x6AC0 la fila de encima
+C 0x6AC4 guarda la celda que mira hacia arriba
+C 0x6AC7 la celda de encima
+C 0x6AC8 maciza: no hay paso
+C 0x6ACD la y que sube probando
+C 0x6AD2 guarda la y que sube probando
+C 0x6AD5 la y
+C 0x6AD6 la x del bicho
+C 0x6ADA ni otro bicho
+C 0x6ADF no
+L 0x6AE5 mira_el_lado
+C 0x6AE7 una celda a un lado u otro
+C 0x6AEB la celda de al lado, a esa altura
+C 0x6AEC la celda de al lado
+C 0x6AED el bit 7
+C 0x6AF5 y la de debajo de esa
+C 0x6AF8 la de debajo de esa
+C 0x6AFA el bit 7
+C 0x6AFF cuantas celdas sube
+C 0x6B02 cuanto tiene que subir
+C 0x6B03 el doble, menos uno
+C 0x6B04 el bicho que toca
+C 0x6B07 cuanto recorre o sube
+C 0x6B0D el paso del bicho: a cero
+C 0x6B10 5: a subir
+C 0x6B12 el rumbo del bicho; 0x14, muriendo: 5
+L 0x6B16 sigue_mirando_arriba
+C 0x6B16 cuantas celdas sube
+C 0x6B1A guarda cuantas celdas sube
+C 0x6B1D y otra vuelta
+L 0x6B20 no_hay_por_donde
+C 0x6B20 devuelve 0
+L 0x6B22 choca_con_otro 1 si en esa x (A) y esa y (E) hay otro bicho
+C 0x6B22 la y que se compara
+C 0x6B26 la x que se compara: a cero
+C 0x6B29 desde el primero
+C 0x6B2E guarda el bicho con el que se compara
+C 0x6B31 cuantos bichos hay en la sala
+C 0x6B35 los bichos que faltan por comparar
+L 0x6B39 otro_con_quien_comparar
+C 0x6B39 el bicho que toca
+C 0x6B3C el mismo no cuenta
+L 0x6B43 compara_el_sitio
+C 0x6B4A la x que se compara
+C 0x6B4D la distancia en x
+C 0x6B4E a menos de una celda en x
+C 0x6B55 la y
+C 0x6B59 la y que se compara
+C 0x6B5C y en y
+C 0x6B5D y en y
+C 0x6B64 devuelve 1
+L 0x6B67 el_siguiente_con_quien_comparar
+C 0x6B67 el bicho con el que se compara
+C 0x6B6B 20 bytes por bicho
+C 0x6B73 guarda el bicho con el que se compara
+C 0x6B76 los bichos que faltan por comparar
+C 0x6B7A uno menos por comparar
+C 0x6B7B los bichos que faltan por comparar
+C 0x6B84 devuelve 0
+D 0x6B86 0x6EDE letras El juego de letras, del espacio (0x20) a 0x8A: las ultimas son la casilla de las barras y las piezas de la portada
+F 0x6B86 8
+D 0x6EDE 0x701E picot_rodando Cinco dibujos de Picot hecho una bola, 64 bytes cada uno: dos sprites, uno por color
+F 0x6EDE 16
+D 0x701E 0x705E bloque_1e_rombo El rombo que da 100 puntos: 32 bytes de dibujo y 32 de color
+F 0x701E 16
+D 0x705E 0x715E rotulo_del_marcador "Picot!!" en cuatro trozos de 16 x 16, con sus colores
+F 0x705E 16
+D 0x715E 0x717E sprite_del_grito El bocadillo de Jean cuando llama
+F 0x715E 16
+D 0x717E 0x71CE dibujos_que_se_reflejan Los cuarenta dibujos dobles que se copian dados la vuelta
+F 0x717E w8
+D 0x71CE 0x721E a_donde_van_reflejados Y a que sitio de la RAM va cada uno
+F 0x71CE w8
+D 0x721E 0x7298 bloques El dibujo de cada bloque: 0 a 0x1E los de las salas, 0x20 y 0x21 el ladrillo, 0x2D y 0x2E las cajas, 0x32 a 0x39 las cosas; 0x3C, nada
+F 0x721E w8
+D 0x7298 0x72E8 dibujos_de_chispa Dos sprites por cada una de las veinte chispas
+F 0x7298 w2
+D 0x72E8 0x739C dibujos_de_especie Seis sprites por especie; las bajas solo usan tres
+F 0x72E8 w6
+D 0x739C 0x73B4 jean_salta_derecha Los doce dibujos del salto
+F 0x739C w12
+D 0x73B4 0x73CC jean_salta_izquierda 
+F 0x73B4 w12
+D 0x73CC 0x73EC jean_andando Cuatro por lado, y otros cuatro por lado gritando
+F 0x73CC w4
+D 0x73EC 0x73FA jean_aterrizando 
+F 0x73EC w4,w3
+D 0x73FA 0x740A jean_empujando 
+F 0x73FA w4
+D 0x740A 0x741E jean_aplastado_dibujos 
+F 0x740A w10
+D 0x741E 0x742E jean_golpeado_dibujos 
+F 0x741E w4
+D 0x742E 0x7430 jean_cae_muerto_dibujo 
+F 0x742E w1
+D 0x7430 0x7432 jean_muerto_dibujo 
+F 0x7430 w1
+D 0x7432 0x7442 jean_cayendo 
+F 0x7432 w4
+D 0x7442 0x7452 jean_quieto_dibujos Los cuatro segundos, gritando
+F 0x7442 w4
+D 0x7452 0x745A jean_montado_dibujos 
+F 0x7452 w4
+D 0x745A 0x7460 jean_montado_aterriza 
+F 0x745A w3
+D 0x7460 0x7474 jean_salto_recto Tambien los del vuelo
+F 0x7460 w10
+D 0x7474 0x7484 picot_anda_derecha 
+F 0x7474 w4
+D 0x7484 0x7494 picot_anda_izquierda 
+F 0x7484 w4
+D 0x7494 0x749A picot_se_vuelve_1 
+F 0x7494 w3
+D 0x749A 0x74A0 picot_se_vuelve_2 
+F 0x749A w3
+D 0x74A0 0x74A6 picot_se_vuelve_3 
+F 0x74A0 w3
+D 0x74A6 0x74AC picot_se_vuelve_4 
+F 0x74A6 w3
+D 0x74AC 0x74B4 picot_flota_dibujos 
+F 0x74AC w4
+D 0x74B4 0x74BC picot_cayendo 
+F 0x74B4 w4
+D 0x74BC 0x74CC picot_empujado 
+F 0x74BC w4
+D 0x74CC 0x74D2 picot_aterriza_dibujos 
+F 0x74CC w3
+D 0x74D2 0x74EC picot_encima_dibujos 
+F 0x74D2 w13
+D 0x74EC 0x74F4 final_picot_gira 
+F 0x74EC w4
+D 0x74F4 0x74FA final_cambio Picot, el resplandor y Marie
+F 0x74F4 w3
+D 0x74FA 0x74FE resplandor Nada y el resplandor: volando se turnan
+F 0x74FA w2
+D 0x74FE 0x7516 picot_bota_dibujos 
+F 0x74FE w12
+D 0x7516 0x7546 picot_rodando_dibujos Ocho por lado, y otros ocho con los de volverse
+F 0x7516 w8
+D 0x7546 0x756A fuerza_de_las_especies La de cada bicho, que son tambien las centenas de puntos que da; en las chispas, las vueltas que espera
+F 0x7546 16,20
+D 0x756A 0x758E dano_de_las_especies Lo que quita al tocar
+F 0x756A 16,20
+D 0x758E 0x75B2 ritmo_de_las_especies Se mueve una de cada 2 elevado a esto
+F 0x758E 16,20
+D 0x75B2 0x75C6 chispas_en_x Hacia donde sale cada chispa
+F 0x75B2 20
+D 0x75C6 0x75DA chispas_en_y 
+F 0x75C6 20
+D 0x75DA 0x75E2 ocho_bytes_sin_uso Nadie los lee
+F 0x75DA 8
+D 0x75E2 0x75E8 colores_de_picot El color de su cuerpo segun el nivel, de 1 a 4; el del 5 solo sale en la escena final, y el del 0, nunca
+F 0x75E2 6
+D 0x75E8 0x760A sala_ex El plano de todas las salas JX
+F 0x75E8 4,w15
+D 0x760A 0x76AA lista_de_salas Un byte por sala, 16 por piso: bit 7, reflejada; bit 6, un plano de los repetidos, con el grupo en los bits 4 y 5 y el guardian en los cuatro bajos; si no, cual de los ocho planos del piso
+F 0x760A 16
+D 0x76AA 0x76CC plano_00 El 0 del piso 0
+F 0x76AA 4,w15
+D 0x76CC 0x76EE plano_01 El 1 del piso 0
+F 0x76CC 4,w15
+D 0x76EE 0x7710 plano_02 El 2 del piso 0
+F 0x76EE 4,w15
+D 0x7710 0x7732 plano_03 El 3 del piso 0
+F 0x7710 4,w15
+D 0x7732 0x7754 plano_04 El 4 del piso 0
+F 0x7732 4,w15
+D 0x7754 0x7776 plano_05 El 5 del piso 0
+F 0x7754 4,w15
+D 0x7776 0x7798 plano_06 El 6 del piso 0
+F 0x7776 4,w15
+D 0x7798 0x77BA plano_07 El 7 del piso 0
+F 0x7798 4,w15
+D 0x77BA 0x77DC plano_08 El 0 del piso 1
+F 0x77BA 4,w15
+D 0x77DC 0x77FE plano_09 El 1 del piso 1
+F 0x77DC 4,w15
+D 0x77FE 0x7820 plano_0a El 2 del piso 1
+F 0x77FE 4,w15
+D 0x7820 0x7842 plano_0b El 3 del piso 1
+F 0x7820 4,w15
+D 0x7842 0x7864 plano_0c El 4 del piso 1
+F 0x7842 4,w15
+D 0x7864 0x7886 plano_0d El 5 del piso 1
+F 0x7864 4,w15
+D 0x7886 0x78A8 plano_0e El 6 del piso 1
+F 0x7886 4,w15
+D 0x78A8 0x78CA plano_0f El 7 del piso 1
+F 0x78A8 4,w15
+D 0x78CA 0x78EC plano_10 El 0 del piso 2
+F 0x78CA 4,w15
+D 0x78EC 0x790E plano_11 El 1 del piso 2
+F 0x78EC 4,w15
+D 0x790E 0x7930 plano_12 El 2 del piso 2
+F 0x790E 4,w15
+D 0x7930 0x7952 plano_13 El 3 del piso 2
+F 0x7930 4,w15
+D 0x7952 0x7974 plano_14 El 4 del piso 2
+F 0x7952 4,w15
+D 0x7974 0x7996 plano_15 El 5 del piso 2
+F 0x7974 4,w15
+D 0x7996 0x79B8 plano_16 El 6 del piso 2
+F 0x7996 4,w15
+D 0x79B8 0x79DA plano_17 El 7 del piso 2
+F 0x79B8 4,w15
+D 0x79DA 0x79FC plano_18 El 0 del piso 3
+F 0x79DA 4,w15
+D 0x79FC 0x7A1E plano_19 El 1 del piso 3
+F 0x79FC 4,w15
+D 0x7A1E 0x7A40 plano_1a El 2 del piso 3
+F 0x7A1E 4,w15
+D 0x7A40 0x7A62 plano_1b El 3 del piso 3
+F 0x7A40 4,w15
+D 0x7A62 0x7A84 plano_1c El 4 del piso 3
+F 0x7A62 4,w15
+D 0x7A84 0x7AA6 plano_1d El 5 del piso 3
+F 0x7A84 4,w15
+D 0x7AA6 0x7AC8 plano_1e El 6 del piso 3
+F 0x7AA6 4,w15
+D 0x7AC8 0x7AEA plano_1f El 7 del piso 3
+F 0x7AC8 4,w15
+D 0x7AEA 0x7B0C plano_20 El 0 del piso 4
+F 0x7AEA 4,w15
+D 0x7B0C 0x7B2E plano_21 El 1 del piso 4
+F 0x7B0C 4,w15
+D 0x7B2E 0x7B50 plano_22 El 2 del piso 4
+F 0x7B2E 4,w15
+D 0x7B50 0x7B72 plano_23 El 3 del piso 4
+F 0x7B50 4,w15
+D 0x7B72 0x7B94 plano_24 El 4 del piso 4
+F 0x7B72 4,w15
+D 0x7B94 0x7BB6 plano_25 El 5 del piso 4
+F 0x7B94 4,w15
+D 0x7BB6 0x7BD8 plano_26 El 6 del piso 4
+F 0x7BB6 4,w15
+D 0x7BD8 0x7BFA plano_27 El 7 del piso 4
+F 0x7BD8 4,w15
+D 0x7BFA 0x7C1C plano_28 El 0 del piso 5
+F 0x7BFA 4,w15
+D 0x7C1C 0x7C3E plano_29 El 1 del piso 5
+F 0x7C1C 4,w15
+D 0x7C3E 0x7C60 plano_2a El 2 del piso 5
+F 0x7C3E 4,w15
+D 0x7C60 0x7C82 plano_2b El 3 del piso 5
+F 0x7C60 4,w15
+D 0x7C82 0x7CA4 plano_2c El 4 del piso 5
+F 0x7C82 4,w15
+D 0x7CA4 0x7CC6 plano_2d El 5 del piso 5
+F 0x7CA4 4,w15
+D 0x7CC6 0x7CE8 plano_2e El 6 del piso 5
+F 0x7CC6 4,w15
+D 0x7CE8 0x7D0A plano_2f El 7 del piso 5
+F 0x7CE8 4,w15
+D 0x7D0A 0x7D2C plano_30 El 0 del piso 6
+F 0x7D0A 4,w15
+D 0x7D2C 0x7D4E plano_31 El 1 del piso 6
+F 0x7D2C 4,w15
+D 0x7D4E 0x7D70 plano_32 El 2 del piso 6
+F 0x7D4E 4,w15
+D 0x7D70 0x7D92 plano_33 El 3 del piso 6
+F 0x7D70 4,w15
+D 0x7D92 0x7DB4 plano_34 El 4 del piso 6
+F 0x7D92 4,w15
+D 0x7DB4 0x7DD6 plano_35 El 5 del piso 6
+F 0x7DB4 4,w15
+D 0x7DD6 0x7DF8 plano_36 El 6 del piso 6
+F 0x7DD6 4,w15
+D 0x7DF8 0x7E1A plano_37 El 7 del piso 6
+F 0x7DF8 4,w15
+D 0x7E1A 0x7E3C plano_38 El 0 del piso 7
+F 0x7E1A 4,w15
+D 0x7E3C 0x7E5E plano_39 El 1 del piso 7
+F 0x7E3C 4,w15
+D 0x7E5E 0x7E80 plano_3a El 2 del piso 7
+F 0x7E5E 4,w15
+D 0x7E80 0x7EA2 plano_3b El 3 del piso 7
+F 0x7E80 4,w15
+D 0x7EA2 0x7EC4 plano_3c El 4 del piso 7
+F 0x7EA2 4,w15
+D 0x7EC4 0x7EE6 plano_3d El 5 del piso 7
+F 0x7EC4 4,w15
+D 0x7EE6 0x7F08 plano_3e El 6 del piso 7
+F 0x7EE6 4,w15
+D 0x7F08 0x7F2A plano_3f El 7 del piso 7
+F 0x7F08 4,w15
+D 0x7F2A 0x7F4C plano_40 El 0 del piso 8
+F 0x7F2A 4,w15
+D 0x7F4C 0x7F6E plano_41 El 1 del piso 8
+F 0x7F4C 4,w15
+D 0x7F6E 0x7F90 plano_42 El 2 del piso 8
+F 0x7F6E 4,w15
+D 0x7F90 0x7FB2 plano_43 El 3 del piso 8
+F 0x7F90 4,w15
+D 0x7FB2 0x7FD4 plano_44 El 4 del piso 8
+F 0x7FB2 4,w15
+D 0x7FD4 0x7FF6 plano_45 El 5 del piso 8
+F 0x7FD4 4,w15
+D 0x7FF6 0x8018 plano_46 El 6 del piso 8
+F 0x7FF6 4,w15
+D 0x8018 0x803A plano_47 El 7 del piso 8
+F 0x8018 4,w15
+D 0x803A 0x805C plano_48 El 0 del piso 9
+F 0x803A 4,w15
+D 0x805C 0x807E plano_49 El 1 del piso 9
+F 0x805C 4,w15
+D 0x807E 0x80A0 plano_4a El 2 del piso 9
+F 0x807E 4,w15
+D 0x80A0 0x80C2 plano_4b El 3 del piso 9
+F 0x80A0 4,w15
+D 0x80C2 0x80E4 plano_4c El 4 del piso 9
+F 0x80C2 4,w15
+D 0x80E4 0x8106 plano_4d El 5 del piso 9
+F 0x80E4 4,w15
+D 0x8106 0x8128 plano_4e El 6 del piso 9
+F 0x8106 4,w15
+D 0x8128 0x814A plano_4f El 7 del piso 9
+F 0x8128 4,w15
+D 0x814A 0x816C plano_50 Repetido, grupo 0
+F 0x814A 4,w15
+D 0x816C 0x818E plano_51 Repetido, grupo 0
+F 0x816C 4,w15
+D 0x818E 0x81B0 plano_52 Repetido, grupo 0
+F 0x818E 4,w15
+D 0x81B0 0x81D2 plano_53 Repetido, grupo 0
+F 0x81B0 4,w15
+D 0x81D2 0x81F4 plano_54 Repetido, grupo 0
+F 0x81D2 4,w15
+D 0x81F4 0x8216 plano_55 Repetido, grupo 0
+F 0x81F4 4,w15
+D 0x8216 0x8238 plano_56 Repetido, grupo 0. No sale en ninguna sala
+F 0x8216 4,w15
+D 0x8238 0x825A plano_57 Repetido, grupo 0
+F 0x8238 4,w15
+D 0x825A 0x827C plano_58 Repetido, grupo 1
+F 0x825A 4,w15
+D 0x827C 0x829E plano_59 Repetido, grupo 1
+F 0x827C 4,w15
+D 0x829E 0x82C0 plano_5a Repetido, grupo 1
+F 0x829E 4,w15
+D 0x82C0 0x82E2 plano_5b Repetido, grupo 1. No sale en ninguna sala
+F 0x82C0 4,w15
+D 0x82E2 0x8304 plano_5c Repetido, grupo 1
+F 0x82E2 4,w15
+D 0x8304 0x8326 plano_5d Repetido, grupo 1. No sale en ninguna sala
+F 0x8304 4,w15
+D 0x8326 0x8348 plano_5e Repetido, grupo 1. No sale en ninguna sala
+F 0x8326 4,w15
+D 0x8348 0x836A plano_5f Repetido, grupo 1. No sale en ninguna sala
+F 0x8348 4,w15
+D 0x836A 0x838C plano_60 Repetido, grupo 2
+F 0x836A 4,w15
+D 0x838C 0x83AE plano_61 Repetido, grupo 2
+F 0x838C 4,w15
+D 0x83AE 0x83D0 plano_62 Repetido, grupo 2
+F 0x83AE 4,w15
+D 0x83D0 0x83F2 plano_63 Repetido, grupo 2. No sale en ninguna sala
+F 0x83D0 4,w15
+D 0x83F2 0x8414 plano_64 Repetido, grupo 2
+F 0x83F2 4,w15
+D 0x8414 0x8436 plano_65 Repetido, grupo 2
+F 0x8414 4,w15
+D 0x8436 0x8458 plano_66 Repetido, grupo 2
+F 0x8436 4,w15
+D 0x8458 0x847A plano_67 Repetido, grupo 2
+F 0x8458 4,w15
+D 0x847A 0x849C plano_68 Repetido, grupo 3
+F 0x847A 4,w15
+D 0x849C 0x84BE plano_69 Repetido, grupo 3
+F 0x849C 4,w15
+D 0x84BE 0x84E0 plano_6a Repetido, grupo 3
+F 0x84BE 4,w15
+D 0x84E0 0x8502 plano_6b Repetido, grupo 3
+F 0x84E0 4,w15
+D 0x8502 0x8524 plano_6c Repetido, grupo 3
+F 0x8502 4,w15
+D 0x8524 0x8546 plano_6d Repetido, grupo 3
+F 0x8524 4,w15
+D 0x8546 0x8568 plano_6e Repetido, grupo 3
+F 0x8546 4,w15
+D 0x8568 0x858A plano_6f Repetido, grupo 3
+F 0x8568 4,w15
+D 0x858A 0x85CA bloque_16 
+F 0x858A 8
+D 0x85CA 0x860A bloque_18 
+F 0x85CA 8
+D 0x860A 0x864A bloque_18_segundo 
+F 0x860A 8
+D 0x864A 0x868A bloque_19 
+F 0x864A 8
+D 0x868A 0x86CA bloque_19_segundo 
+F 0x868A 8
+D 0x86CA 0x870A bloque_1a 
+F 0x86CA 8
+D 0x870A 0x874A bloque_1b 
+F 0x870A 8
+D 0x874A 0x876B bloque_24 
+F 0x874A 8,8,8,8,1
+D 0x876B 0x878C bloque_25 
+F 0x876B 8,8,8,8,1
+D 0x878C 0x87CC bloque_20 Tambien bloque_22
+F 0x878C 8
+D 0x87CC 0x880C bloque_14 Tambien bloque_15, bloque_17, bloque_1f, bloque_21, bloque_23, bloque_2a, bloque_2b, bloque_2c
+F 0x87CC 8
+D 0x880C 0x884C bloque_26 
+F 0x880C 8
+D 0x884C 0x888C bloque_1d Tambien bloque_27
+F 0x884C 8
+D 0x888C 0x88CC bloque_29 
+F 0x888C 8
+D 0x88CC 0x88ED bloque_1c Tambien bloque_28
+F 0x88CC 8,8,8,8,1
+D 0x88ED 0x892D bloque_2e 
+F 0x88ED 8
+D 0x892D 0x896D bloque_2d 
+F 0x892D 8
+D 0x896D 0x89AD cosa_1_dibujo 
+F 0x896D 8
+D 0x89AD 0x89ED cosa_2_dibujo 
+F 0x89AD 8
+D 0x89ED 0x8A2D cosa_3_dibujo 
+F 0x89ED 8
+D 0x8A2D 0x8A6D cosa_8_dibujo 
+F 0x8A2D 8
+D 0x8A6D 0x8AAD tarjeta_id_izquierda 
+F 0x8A6D 8
+D 0x8AAD 0x8AED tarjeta_id_derecha 
+F 0x8AAD 8
+D 0x8AED 0x8B2D cosa_7_dibujo 
+F 0x8AED 8
+D 0x8B2D 0x8B6D cosa_5_dibujo 
+F 0x8B2D 8
+D 0x8B6D 0x8BAD cosa_6_dibujo 
+F 0x8B6D 8
+D 0x8BAD 0x8BED cosa_4_dibujo 
+F 0x8BAD 8
+D 0x8BED 0x8C0D chispa_14_0 Tambien chispa_14_1, chispa_15_0, chispa_15_1
+F 0x8BED 8
+D 0x8C0D 0x8C2D chispa_16_0 Tambien chispa_17_0
+F 0x8C0D 8
+D 0x8C2D 0x8C4D chispa_16_1 Tambien chispa_17_1
+F 0x8C2D 8
+D 0x8C4D 0x8C6D chispa_10_0 
+F 0x8C4D 8
+D 0x8C6D 0x8C8D chispa_10_1 
+F 0x8C6D 8
+D 0x8C8D 0x8CAD chispa_11_0 
+F 0x8C8D 8
+D 0x8CAD 0x8CCD chispa_11_1 
+F 0x8CAD 8
+D 0x8CCD 0x8CED chispa_13_0 Tambien chispa_13_1
+F 0x8CCD 8
+D 0x8CED 0x8D0D chispa_1a_0 
+F 0x8CED 8
+D 0x8D0D 0x8D2D chispa_1a_1 
+F 0x8D0D 8
+D 0x8D2D 0x8D4E bloque_04 Tambien bloque_05
+F 0x8D2D 8,8,8,8,1
+D 0x8D4E 0x8D6F bloque_06 Tambien bloque_07
+F 0x8D4E 8,8,8,8,1
+D 0x8D6F 0x8DAF bloque_00 
+F 0x8D6F 8
+D 0x8DAF 0x8DEF bloque_01 
+F 0x8DAF 8
+D 0x8DEF 0x8E2F bloque_03 
+F 0x8DEF 8
+D 0x8E2F 0x8E6F bloque_02 
+F 0x8E2F 8
+D 0x8E6F 0x8E8F chispa_12_0 
+F 0x8E6F 8
+D 0x8E8F 0x8EAF chispa_12_1 
+F 0x8E8F 8
+D 0x8EAF 0x8EEF bloque_0a 
+F 0x8EAF 8
+D 0x8EEF 0x8F2F bloque_0b 
+F 0x8EEF 8
+D 0x8F2F 0x8F4F chispa_1b_0 
+F 0x8F2F 8
+D 0x8F4F 0x8F6F chispa_1b_1 
+F 0x8F4F 8
+D 0x8F6F 0x8FAF bloque_10 Tambien bloque_11
+F 0x8F6F 8
+D 0x8FAF 0x8FEF bloque_0c Tambien bloque_0d
+F 0x8FAF 8
+D 0x8FEF 0x902F bloque_08 Tambien bloque_09
+F 0x8FEF 8
+D 0x902F 0x904F chispa_18_0 Tambien chispa_19_0
+F 0x902F 8
+D 0x904F 0x906F chispa_18_1 Tambien chispa_19_1
+F 0x904F 8
+D 0x906F 0x90AF bloque_0e Tambien bloque_0f
+F 0x906F 8
+D 0x90AF 0x90EF bloque_12 Tambien bloque_13
+F 0x90AF 8
+D 0x90EF 0x910F chispa_22_0 Tambien chispa_22_1, chispa_23_0, chispa_23_1
+F 0x90EF 8
+D 0x910F 0x912F chispa_1e_0 
+F 0x910F 8
+D 0x912F 0x914F chispa_1e_1 Tambien chispa_1f_0, chispa_1f_1
+F 0x912F 8
+D 0x914F 0x918F marie 
+F 0x914F 8
+D 0x918F 0x91AF chispa_20_0 Tambien chispa_20_1, chispa_21_0, chispa_21_1
+F 0x918F 8
+D 0x91AF 0x91CF chispa_1c_0 
+F 0x91AF 8
+D 0x91CF 0x91EF chispa_1c_1 Tambien chispa_1d_0, chispa_1d_1
+F 0x91CF 8
+D 0x91EF 0x91F9 direcciones_vram Nombres, colores, dibujos, sprites y dibujos de los sprites
+F 0x91EF w5
+D 0x91F9 0x9201 bloques_animados Los dos dibujos de los bloques 0x18 y 0x19
+F 0x91F9 w2
+B 0x9201 ===== SPRITES =====
+L 0x9201 mueve_los_bichos Todos los de la sala, cada uno a su ritmo
+L 0x9202 otro_bicho_que_mover
+C 0x9202 cuantos bichos hay en la sala
+C 0x9205 contra cuantos bichos hay en la sala
+C 0x9206 ya estan todos
+C 0x920A por 20
+C 0x920B por 4
+C 0x920E por 4
+C 0x920F por 16
+C 0x9211 mas 4: por 20
+C 0x9215 guarda el bicho que toca
+C 0x9218 la fuerza
+C 0x921E guarda la fuerza del bicho
+C 0x9221 0: ya no esta
+C 0x9225 la cosa 3
+C 0x9229 el bicho que toca
+C 0x922C la especie
+C 0x9230 su especie
+C 0x9233 cada cuantas vueltas se mueve su especie
+C 0x9238 si anda lento, el doble de vueltas
+C 0x9239 el doble con la cosa 3
+C 0x923D el bicho que toca
+C 0x9240 vueltas hasta que se mueve
+C 0x9244 una vuelta mas
+C 0x9245 cuantas lleva
+C 0x9247 todavia no le toca
+C 0x924B el bicho que toca
+C 0x924E vueltas hasta que se mueve
+C 0x9252 a cero, y le toca
+C 0x9254 el bicho que toca
+C 0x9257 lo mueve; 0 si acaba de morir
+C 0x925E la especie del bicho
+C 0x9261 las chispas
+C 0x9266 la fuerza del bicho
+C 0x9269 solo se ven cuando han salido
+C 0x926D el bicho que toca
+C 0x9270 el rumbo
+C 0x9275 mira si es otra cosa que 0x14
+L 0x927A pinta_este_bicho
+C 0x927A el bicho que toca
+C 0x927D lo pone a medio camino entre donde estaba y donde esta: la otra mitad la hace 0x9670
+L 0x9283 quita_este_bicho
+C 0x9283 el bicho que toca
+C 0x9286 los del bicho HL, fuera del campo
+L 0x928C ha_muerto
+C 0x928C el bicho que toca
+C 0x928F los del bicho HL, fuera del campo
+C 0x9292 la especie del bicho
+C 0x9295 mira si es 0x10 o mas
+C 0x9297 las chispas no sueltan nada
+C 0x929A el bicho que toca
+C 0x929E el bicho que guarda la cosa, o 0
+L 0x92A8 mira_si_guardaba
+C 0x92A8 si era el que guardaba la cosa
+C 0x92AB la x del bicho
+C 0x92AE guarda la x de la cosa
+C 0x92B1 la y del bicho
+C 0x92B4 guarda la y de la cosa
+C 0x92B7 la suelta donde ha muerto
+L 0x92BA bicho_siguiente
+C 0x92BC y otra vuelta
+L 0x92BF pinta_o_quita_todos Con A = 1 pinta todos los bichos; con 0, los quita
+C 0x92BF guarda si se pintan o se quitan los bichos
+C 0x92C2 los bichos y las chispas de la sala, 20 bytes cada uno
+C 0x92C5 guarda el bicho que toca
+L 0x92C9 otro_que_pintar
+C 0x92C9 cuantos bichos hay en la sala
+C 0x92CC contra cuantos bichos hay en la sala
+C 0x92CD ya estan todos
+C 0x92CE el bicho que toca
+C 0x92D1 la fuerza
+C 0x92D7 los muertos, no
+C 0x92DB si se pintan o se quitan los bichos
+C 0x92DE mira si es cero
+C 0x92E2 el bicho que toca
+C 0x92E5 lo pone a medio camino entre donde estaba y donde esta: la otra mitad la hace 0x9670
+L 0x92EB quita_uno
+C 0x92EB el bicho que toca
+C 0x92EE los del bicho HL, fuera del campo
+L 0x92F1 siguiente_que_pintar
+C 0x92F3 el bicho que toca
+C 0x92F6 20 bytes por bicho
+C 0x92FA guarda el bicho que toca
+C 0x92FD y otra vuelta
+D 0x9300 0x9304 colores_de_la_barra Rojo, amarillo, cian y verde
+F 0x9300 4
+L 0x9304 pinta_la_barra La barra de la fila A: E puntos, 16 por casilla, cuatro casillas
+C 0x9304 guarda la fila de la barra
+C 0x930D guarda lo que queda de barra
+L 0x9311 otra_casilla
+C 0x9311 cuatro
+C 0x9315 lo que queda de barra
+C 0x931C queda algo?
+C 0x9322 0x81: la casilla llena
+C 0x9327 dieciseis menos
+C 0x9328 guarda lo que queda de barra
+L 0x932E casilla_vacia
+L 0x9330 pinta_la_casilla
+C 0x9330 la letra de esa casilla de la barra: 0x20
+C 0x9337 su color
+C 0x933E la fila de la barra
+C 0x9341 la fila
+C 0x9342 desde la columna 27
+C 0x9344 la columna
+C 0x9345 la letra de esa casilla de la barra
+C 0x9348 la letra A en la fila C y la columna E
+C 0x934B fuera los parametros de la pila
+C 0x934E y otra vuelta
+L 0x9351 pinta_a_jean Sus dos sprites, el del grito y sus dibujos, en las dos tablas
+C 0x9354 la y de Jean, en cuartos de celda
+C 0x9357 donde queda pintado
+C 0x935A cuatro puntos por cuarto de celda
+C 0x935C y 16 de margen
+C 0x9361 guarda la y del sprite de Jean
+C 0x9364 llamando
+C 0x936C el grito, encima de la cabeza
+L 0x9371 sin_grito
+C 0x9371 191: fuera del campo
+L 0x9373 coloca_los_sprites_de_jean
+C 0x9373 la y del sprite que grita: 0xBF
+C 0x9376 la x de Jean, en cuartos de celda
+C 0x9379 guarda la x donde esta pintado Jean
+C 0x937C por 4
+C 0x937E ocho puntos de margen
+C 0x9380 guarda la x del sprite de Jean
+L 0x9385 otra_tabla_de_sprites
+C 0x9385 las dos: 0x1B00 y 0x1B80
+C 0x938A guarda la tabla de sprites de Jean
+C 0x938E la y
+C 0x9391 el byte
+C 0x9393 la tabla de sprites de Jean
+C 0x9397 E, en la direccion HL de la VRAM
+C 0x939A la x del sprite de Jean
+C 0x939F guarda la tabla de sprites de Jean
+C 0x93A4 guarda la x del sprite de Jean
+C 0x93A7 la x
+C 0x93AB la tabla de sprites de Jean
+C 0x93AF cuatro bytes mas alla
+C 0x93B3 el segundo sprite, encima del primero
+C 0x93B6 la x del sprite de Jean
+C 0x93BB guarda la tabla de sprites de Jean
+C 0x93C3 E, en la direccion HL de la VRAM
+C 0x93C6 la y del grito
+C 0x93C9 el byte
+C 0x93CA la tabla de sprites de Jean
+C 0x93CD guarda la tabla de sprites de Jean
+C 0x93D0 el grito va en el sprite 12
+C 0x93D4 E, en la direccion HL de la VRAM
+C 0x93D8 y su x
+C 0x93DF E, en la direccion HL de la VRAM
+C 0x93E7 160: 128 de la otra tabla y 32, porque ahi van en otro orden
+C 0x93EB y otra vuelta
+L 0x93EE dibujos_de_jean
+C 0x93EE 64 bytes: los sprites 0 y 1
+C 0x93F5 el dibujo de Jean
+C 0x93F8 guarda el dibujo de Jean que hay en la VRAM
+C 0x93FB BC bytes de HL (memoria) a DE (VRAM)
+L 0x93FF pinta_a_picot_y_bloques Los dos sprites de Picot, sus dibujos y los bloques que se mueven
+C 0x93FF la x de Picot
+C 0x9402 0x39 o mas: escondido
+C 0x9409 la y de Picot: 0x2C
+L 0x940C coloca_los_sprites_de_picot
+C 0x940F detras de los dos de Jean
+C 0x9413 la y de Picot
+C 0x9416 guarda la y donde esta pintado Picot
+C 0x9419 cuatro puntos por cuarto de celda
+C 0x941D guarda la y del sprite de Picot
+C 0x9420 la x de Picot
+C 0x9423 guarda la x donde esta pintado Picot
+C 0x9426 por 4
+C 0x9428 ocho puntos de margen
+C 0x942A guarda la x del sprite de Picot
+L 0x942E otra_tabla_para_picot
+C 0x942E las dos tablas
+C 0x9434 la y
+C 0x9437 el byte
+C 0x943A E, en la direccion HL de la VRAM
+C 0x943D la x
+C 0x9442 guarda la tabla de sprites de Picot
+C 0x9445 el byte siguiente
+C 0x9447 guarda la x del sprite de Picot
+C 0x944A E, en la direccion HL de la VRAM
+C 0x944E el byte
+C 0x944F la tabla de sprites de Picot
+C 0x9453 el sprite 3
+C 0x9457 E, en la direccion HL de la VRAM
+C 0x945A la x del sprite de Picot
+C 0x945F y su x
+C 0x9463 E, en la direccion HL de la VRAM
+C 0x946B los de la segunda
+C 0x946F y otra vuelta
+L 0x9472 dibujos_de_picot
+C 0x9475 los sprites 2 y 3
+C 0x9478 los dibujos 8 a 15
+C 0x947D el dibujo de Picot
+C 0x9480 guarda el dibujo de Picot que hay en la VRAM
+C 0x9483 BC bytes de HL (memoria) a DE (VRAM)
+C 0x9486 el segundo bloque y el tercero
+C 0x948A el segundo bloque de la sala, o una especie
+C 0x948D guarda el bloque que se anima
+L 0x9490 otro_bloque_animado
+C 0x9494 el bloque que se anima
+C 0x9497 sin el bit 7
+C 0x9499 los bloques 0x18 y 0x19 tienen dos dibujos
+C 0x949C los demas no se mueven
+C 0x94A3 segun el paso de Picot
+C 0x94A9 a 16 bits
+C 0x94B1 cuatro bytes por bloque
+C 0x94B3 los dos dibujos de cada uno
+C 0x94B7 mas el paso
+C 0x94B8 los dos bytes de la tabla, en HL
+C 0x94BB su direccion
+C 0x94BD lo carga
+L 0x94C0 bloque_animado_siguiente
+C 0x94C2 el tercero va desde el caracter 0xCC
+C 0x94C4 el tercer bloque de la sala, o una especie
+C 0x94C7 guarda el bloque que se anima
+C 0x94CA y otra vuelta
+L 0x94CD quita_los_sprites Los del bicho HL, fuera del campo
+C 0x94CF 16 mas alla
+C 0x94D2 su numero
+C 0x94D6 por 4
+L 0x94DA otro_sprite_que_quitar
+C 0x94DF guarda el bicho que se quita
+C 0x94E6 los bichos empiezan en el sprite 4
+C 0x94EB 191: debajo del campo
+C 0x94ED cual de los dos
+C 0x94F0 E, en la direccion HL de la VRAM
+C 0x94F3 en la otra tabla van al reves, para que no falten siempre los mismos
+C 0x94F7 156 menos el sitio
+C 0x9502 el byte
+C 0x9504 E, en la direccion HL de la VRAM
+C 0x9507 el bicho que se quita
+C 0x950C la especie
+C 0x9510 su especie
+C 0x9511 las especies altas
+C 0x9516 la especie
+C 0x951B mira si es menos de 0x0F
+L 0x9520 un_sprite_por_bicho
+L 0x9525 dos_sprites_por_bicho
+L 0x9526 siguiente_que_quitar
+C 0x9526 cual de sus sprites
+C 0x9529 en la segunda tabla
+C 0x952C cuatro sprites mas alla
+C 0x9531 y otra vuelta
+L 0x9534 pinta_el_bicho Lo pone a medio camino entre donde estaba y donde esta: la otra mitad la hace 0x9670
+C 0x9539 la x pintada
+C 0x953E guarda el bicho que se pinta
+C 0x9544 cuanto se ha movido en x
+C 0x954E guarda la de antes
+C 0x954F entre dos
+C 0x9553 el bicho que se pinta
+C 0x9557 media distancia en x
+C 0x955C la y donde esta pintado
+C 0x9560 la y pintada
+C 0x9563 la y
+C 0x956A cuanto se ha movido en y
+C 0x9571 guarda el bicho que se pinta
+C 0x957A entre dos
+C 0x957E el bicho que se pinta
+C 0x9582 media distancia en y
+C 0x9588 a puntos
+C 0x958A 16 de margen
+C 0x958C guarda la y del sprite del bicho
+C 0x9590 por 4
+C 0x9594 ocho de margen
+C 0x9597 el dibujo
+C 0x959D el dibujo
+C 0x95A8 su numero
+C 0x95AB por 4
+C 0x95AC por 4
+C 0x95AD los bichos empiezan en el sprite 4
+C 0x95B2 en la primera tabla
+C 0x95B3 guarda su sitio en la tabla de sprites
+C 0x95B7 que mitad del bicho se pinta: a cero
+L 0x95BA otra_mitad_del_bicho
+L 0x95C1 en_las_dos_tablas
+C 0x95C7 la y
+C 0x95CA el byte
+C 0x95CC E, en la direccion HL de la VRAM
+C 0x95CF la x
+C 0x95D6 E, en la direccion HL de la VRAM
+C 0x95D9 el dibujo
+C 0x95DE guarda el sprite que se escribe
+C 0x95E3 E, en la direccion HL de la VRAM
+C 0x95E9 el bicho que se pinta
+C 0x95EC 16 mas alla
+C 0x95F0 el numero de sprite
+C 0x95F3 por 4
+C 0x95F9 cuatro bytes por sprite
+C 0x95FC el mismo sprite en la segunda tabla
+C 0x95FF 140 menos el sitio
+C 0x9606 el sprite que se escribe
+C 0x960C y otra vuelta
+L 0x960F mira_si_es_alto
+C 0x960F el bicho que se pinta
+C 0x9613 la especie
+C 0x9617 su especie
+C 0x9618 las especies 9 a 14, otro sprite encima
+C 0x961D la especie
+C 0x9622 mira si es menos de 0x0F
+L 0x9627 bicho_de_un_sprite
+L 0x962C bicho_de_dos
+L 0x962D la_mitad_de_arriba
+C 0x9631 guarda que mitad del bicho se pinta
+C 0x9635 la y del sprite del bicho
+C 0x9638 16 puntos mas arriba
+C 0x963A guarda la y del sprite del bicho
+C 0x963D el dibujo del bicho
+C 0x9641 los dibujos de la cabeza van tres antes
+L 0x964A dibujo_de_la_cabeza
+L 0x964C pon_el_dibujo_de_la_cabeza
+C 0x964F guarda el dibujo del bicho
+C 0x9652 cuatro sprites mas alla
+C 0x965B y otra vuelta
+L 0x965E apunta_donde_esta
+C 0x965E desde la proxima vez, saldra de aqui
+C 0x965F la y
+C 0x9664 la y donde esta pintado
+C 0x966A la x donde esta pintado
+L 0x9670 corre_el_bicho La segunda mitad del movimiento, leyendo de la VRAM donde estaba
+C 0x9670 guarda el bicho que se corre
+C 0x9673 16 mas alla
+C 0x967A por 4
+C 0x967B por 4
+C 0x9681 16 mas alla
+C 0x9685 guarda su sitio en la tabla de sprites
+C 0x9688 desde la mitad de abajo
+C 0x9689 que mitad del bicho se corre: a cero
+L 0x968C otra_mitad_que_correr
+L 0x9691 en_las_dos_tablas_2
+C 0x9697 guarda cual de las dos tablas
+C 0x969A la y que hay puesta
+C 0x969F 191: no se ve
+C 0x96A5 el bicho que se corre
+C 0x96A8 guarda el bicho que se corre
+C 0x96AB lo que le falta en y
+C 0x96B3 la y nueva
+C 0x96B9 la x que hay puesta
+C 0x96BC el bicho que se corre
+C 0x96C0 y en x
+C 0x96C8 la x nueva
+L 0x96CB corre_en_la_otra_tabla
+C 0x96CB cual de las dos tablas
+C 0x96CF guarda cual de las dos tablas
+C 0x96D2 el bicho que se corre
+C 0x96D5 16 mas alla
+C 0x96D9 que mitad del bicho se corre
+C 0x96DC por 4
+C 0x96E2 por 8
+C 0x96E4 cuatro bytes por sprite
+C 0x96E5 el mismo sprite en la segunda tabla
+C 0x96E9 140 menos el sitio
+C 0x96F0 cual de las dos tablas
+C 0x96F3 y otra vuelta
+L 0x96F6 mira_si_es_alto_2
+C 0x96F6 el bicho que se corre
+C 0x96FA la especie
+C 0x96FF mira si es menos de 9
+C 0x9704 la especie
+C 0x9709 mira si es menos de 0x0F
+L 0x970E corre_uno
+L 0x9713 corre_dos
+L 0x9714 sigue_corriendo
+C 0x9718 guarda que mitad del bicho se corre
+C 0x971B su sitio en la tabla de sprites
+C 0x9723 y otra vuelta
+B 0x9726 ===== BIBLIOTECA: NUMEROS, LETRAS Y BLOQUES =====
+L 0x9726 numero_a_texto HL con C cifras, en DE, con ceros delante
+C 0x9726 guarda donde se escribe el numero
+C 0x9729 diez bytes de pila
+C 0x972C en la pila
+C 0x972E donde se escribe el numero
+C 0x9732 las cifras que lleva: a cero
+L 0x9738 otra_cifra
+C 0x9738 entre diez
+C 0x973C la cifra es el resto
+C 0x973F el resto
+C 0x9740 a texto
+C 0x9743 la cifra que toca
+C 0x9747 guarda las cifras que lleva
+C 0x9752 en la pila
+C 0x9753 en la pila
+C 0x9756 y otra vez, por el cociente
+C 0x9759 HL entre DE sin signo: el cociente en HL y el resto en DE
+C 0x975D mientras no llegue a cero
+C 0x9766 lo que sobra hasta las cifras pedidas
+L 0x976D ceros_delante
+C 0x976D los que falten
+C 0x9777 y otra vuelta
+L 0x977A da_la_vuelta
+C 0x977A las cifras salieron al reves
+C 0x9785 desde la pila
+C 0x978A y otra vuelta
+L 0x978D cierra_el_numero
+C 0x978D el cero del final
+L 0x9795 limpia_la_pantalla
+C 0x9795 no hace falta: pon_screen2 no mira A
+C 0x9797 SCREEN 2 en limpio
+C 0x979A negro
+C 0x979E letra blanca
+C 0x97A0 letra A, fondo E y borde C
+D 0x97A4 0x97AC trozos_del_dibujo Los cuatro trozos de un dibujo de 16 x 16: arriba y abajo, y sus colores
+F 0x97A4 w4
+L 0x97AC pinta_un_dibujo El dibujo BC de 16 x 16 en la fila A y la columna E
+C 0x97B3 la fila, por 256
+C 0x97B5 ocho puntos por caracter
+C 0x97BB desde el primero
+L 0x97BC otro_trozo
+C 0x97BC cuatro
+C 0x97BF guarda el dibujo de 16 x 16 que se copia
+C 0x97C5 dos bytes por trozo
+C 0x97C6 a donde va cada uno
+C 0x97CB los dos bytes de la tabla, en HL
+C 0x97CF su direccion en la VRAM
+C 0x97D1 el dibujo de 16 x 16 que se copia
+C 0x97D4 16 bytes
+C 0x97D8 guarda a donde va
+C 0x97DD guarda el dibujo de 16 x 16 que se copia
+C 0x97E0 BC bytes de HL (memoria) a DE (VRAM)
+C 0x97E5 16 bytes mas alla
+C 0x97E8 16 mas alla
+C 0x97ED a donde va
+C 0x97F1 y otra vuelta
+L 0x97F4 pon_un_sprite Sprite A: y C, x E, y en la pila el dibujo y el color
+C 0x97FC cuatro bytes por sprite
+C 0x97FF el byte
+C 0x9801 guarda el sprite que se rellena
+C 0x9804 la y
+C 0x9805 E, en la direccion HL de la VRAM
+C 0x9809 el sprite que se rellena
+C 0x980F la x
+C 0x9815 detras de la direccion de vuelta
+C 0x981B el dibujo
+C 0x9821 el color
+C 0x9824 el ultimo byte
+D 0x9828 0x98C8 calle La calle de la primera pantalla, un caracter por celda: 0xD0 cielo, 0xCC y 0xC8 edificios, 0xC0 nada, 0xD4 suelo y 0xC4 la pared de la torre. El 0x68 del final de fila no se ve
+F 0x9828 16
+L 0x98C8 pinta_la_calle
+C 0x98C8 dos veces la misma direccion
+C 0x98CB el mapa de celdas: 16 por fila; con el bit 7, macizo
+C 0x98CE 192 celdas
+C 0x98D1 macizas
+C 0x98D3 DE bytes de valor C desde HL
+C 0x98D8 desde la fila 1
+L 0x98DB otra_celda_de_la_calle
+C 0x98DB hasta la fila 10
+C 0x98DE la celda de la calle: 0x10
+C 0x98E4 guarda por donde va el mapa de la calle
+C 0x98E9 la celda de la calle
+C 0x98ED la fila
+C 0x98F4 dos caracteres por celda
+C 0x98F6 la columna
+C 0x98F9 la pinta
+C 0x9901 donde no hay nada
+C 0x9906 su celda
+C 0x9908 el mapa de celdas: 16 por fila; con el bit 7, macizo
+C 0x990B su celda en el mapa
+C 0x990C se puede andar
+L 0x990E celda_siguiente_de_la_calle
+C 0x9910 por donde va el mapa de la calle
+C 0x9913 y otra vuelta
+L 0x9916 pinta_una_letra La letra A en la fila C y la columna E; el color, en la pila
+C 0x9916 la fila, por 256
+C 0x991A la columna, por 8
+C 0x991C por 8
+C 0x991F mas la fila
+C 0x9923 desde el espacio
+C 0x9925 el numero de letra
+C 0x9928 ocho bytes por letra
+C 0x992B el juego de letras
+C 0x992F ocho bytes
+C 0x9932 el dibujo
+C 0x9935 el color
+C 0x9938 el color, de la pila
+C 0x993F los ocho bytes de la misma tinta
+C 0x9942 DE bytes de valor C desde HL
+L 0x9946 pinta_un_texto El texto HL, hasta el cero, en la fila C y la columna E; el color, en la pila
+C 0x9947 guarda la columna de la letra
+C 0x994A guarda la letra que toca
+L 0x994D otra_letra
+C 0x994D la letra que toca
+C 0x9952 guarda la letra que toca
+C 0x9955 cero: se acabo
+C 0x995A el color, para la letra
+C 0x995E la columna siguiente
+C 0x9962 guarda la columna de la letra
+C 0x9968 el color de la letra
+C 0x996C la letra A en la fila C y la columna E
+C 0x996F fuera los parametros de la pila
+C 0x9970 el color de la letra
+C 0x9974 y otra vuelta
+L 0x9977 pinta_un_numero HL con C cifras en la columna E; en la pila, la fila y el color
+C 0x9977 seis bytes para el texto
+C 0x997B guarda la fila del numero
+C 0x9983 en la pila
+C 0x9986 a texto
+C 0x998C en la pila
+C 0x998F la fila del numero
+C 0x9992 la columna
+C 0x9996 en la pila
+C 0x9997 la fila
+C 0x999B en la pila
+C 0x999C el texto HL, hasta el cero, en la fila C y la columna E
+C 0x999F fuera los parametros de la pila
+L 0x99A4 pinta_un_bloque El bloque de 2 x 2 caracteres C en la columna A y la fila E del campo
+C 0x99A8 la tabla de nombres
+C 0x99B1 32 por fila
+C 0x99B6 mas la columna
+C 0x99B7 el campo empieza en la fila 2 y la columna 1
+C 0x99BC la direccion
+C 0x99BD el byte
+C 0x99C0 el primero
+C 0x99C5 el caracter siguiente, al lado
+C 0x99CA el segundo
+C 0x99D0 y los otros dos, en la fila de abajo
+C 0x99D6 el tercero
+C 0x99DD el cuarto
+L 0x99E1 sonido_y_espera Un paso del sonido, y cinco vueltas de espera en las que corre los bichos la otra mitad
+C 0x99E1 el sonido va a una nota por vuelta del juego, no con la interrupcion
+L 0x99E5 otra_espera
+C 0x99E5 cinco
+C 0x99E8 300 vueltas en vacio
+C 0x99EB guarda la espera que queda, contando los bichos que faltan
+L 0x99F0 otro_bicho_en_la_espera
+C 0x99F0 ocho como mucho
+C 0x99F5 cuantos bichos hay en la sala
+C 0x99F9 cuantos bichos
+C 0x99FE por 20
+C 0x9A00 por 4
+C 0x9A04 por 16
+C 0x9A06 mas 4: por 20
+C 0x9A07 los bichos y las chispas de la sala, 20 bytes cada uno
+C 0x9A0B guarda el bicho que toca
+C 0x9A0E la fuerza
+C 0x9A13 guarda la fuerza del bicho
+C 0x9A17 los que ya no estan
+C 0x9A1A la cosa 3
+C 0x9A1E el bicho que toca
+C 0x9A21 la especie
+C 0x9A25 su especie
+C 0x9A28 cada cuantas vueltas le toca
+C 0x9A2D con la cosa 3, el doble de vueltas
+C 0x9A2E A por dos, B veces
+C 0x9A32 el bicho que toca
+C 0x9A39 uno mas
+C 0x9A3A una vuelta mas
+C 0x9A3D todavia no
+C 0x9A40 el bicho que toca
+C 0x9A49 a cero, y le toca
+C 0x9A4C la especie
+C 0x9A51 las chispas
+C 0x9A56 la fuerza del bicho
+C 0x9A59 solo si han salido
+C 0x9A5D el bicho que toca
+C 0x9A60 el rumbo
+C 0x9A64 muriendo
+C 0x9A65 mira si es otra cosa que 0x14
+L 0x9A6A corre_este
+C 0x9A6A el bicho que toca
+C 0x9A6D la segunda mitad del movimiento, leyendo de la VRAM donde estaba
+L 0x9A73 espera_por_el
+C 0x9A73 la espera que queda, contando los bichos que faltan
+C 0x9A76 20 bytes por bicho
+C 0x9A79 20 vueltas mas: no se ha corrido
+C 0x9A7A guarda la espera que queda, contando los bichos que faltan
+L 0x9A7D descuenta_su_tiempo
+C 0x9A7D la espera que queda, contando los bichos que faltan
+C 0x9A80 40 vueltas menos por bicho: asi tarda casi lo mismo con muchos que con pocos
+C 0x9A84 guarda la espera que queda, contando los bichos que faltan
+L 0x9A87 siguiente_en_la_espera
+C 0x9A89 y otra vuelta
+L 0x9A8C gasta_lo_que_queda
+C 0x9A8C la espera que queda, contando los bichos que faltan
+C 0x9A90 guarda la espera que queda, contando los bichos que faltan
+C 0x9A98 hasta pasar de cero
+C 0x9AA0 y otra vuelta
+D 0x9AA3 0x9B23 notas Los periodos del PSG, de semitono en semitono. Las ultimas, a cero
+F 0x9AA3 w8
+D 0x9B23 0x9CD3 listas_de_sonido Un byte por nota: 0 a 0x3E, una nota; 0x3F, fin; 0x40 mas n, cuanto dura cada nota; 0x80 mas n, silencio; 0xC0, vuelta a empezar
+F 0x9B23 16
+D 0x9CD3 0x9CF7 sonidos Las listas de las tres voces de cada uno de los seis sonidos. Los que no usan la voz 0 o la 1 llevan ahi una lista de relleno que nadie lee
+F 0x9CD3 w3
+D 0x9CF7 0x9D03 musicas Y las de las dos musicas: andando, y rodando o volando
+F 0x9CF7 w3
+B 0x9D03 ===== SONIDO =====
+B 0x9D03 El sonido no va en la interrupcion: avanza un paso por cada vuelta del juego.
+L 0x9D03 calla El PSG callado y los tres tonos abiertos
+C 0x9D03 el PSG, como al encender
+C 0x9D06 el valor
+C 0x9D08 el registro
+C 0x9D0A E, en el registro A del PSG
+C 0x9D0D el valor
+C 0x9D0F el registro
+C 0x9D11 E, en el registro A del PSG
+C 0x9D14 el valor
+C 0x9D16 el registro
+C 0x9D18 E, en el registro A del PSG
+C 0x9D1B las tres voces, solo tono
+C 0x9D1D el registro
+C 0x9D1F E, en el registro A del PSG
+C 0x9D22 las tres
+L 0x9D24 otra_voz_callada
+C 0x9D29 el sitio de esa voz
+C 0x9D2B lo que dura cada nota, por voz
+C 0x9D34 lo que le queda
+C 0x9D3B y otra vuelta
+L 0x9D3E nada_suena
+C 0x9D40 cual de las dos musicas toca: 0xFF
+C 0x9D43 lo que suena: 0 a 5 un sonido, 6 la llamada, 7 y 8 las musicas: 0xFF
+C 0x9D47 los sonidos pedidos, uno por bit: a cero
+L 0x9D4B empieza_una_lista La voz A, con la lista DE
+C 0x9D4F donde vuelve
+C 0x9D5A por donde va
+C 0x9D64 cada nota, un paso
+C 0x9D6D y empieza ya
+L 0x9D74 suena Un paso del sonido: que toca, y una nota de cada voz
+C 0x9D74 lo que suena: 0 a 5 un sonido, 6 la llamada, 7 y 8 las musicas
+C 0x9D77 0 y 1 no se cortan
+C 0x9D7C rodando
+C 0x9D83 o volando
+L 0x9D8A la_otra_musica
+L 0x9D8F la_musica_de_andar
+L 0x9D90 mira_la_musica
+C 0x9D91 cual de las dos musicas toca
+C 0x9D94 ya es la que suena
+C 0x9D99 guarda cual de las dos musicas toca
+C 0x9D9C 7 u 8
+C 0x9D9E guarda lo que suena: 0 a 5 un sonido, 6 la llamada, 7 y 8 las musicas
+L 0x9DA2 otra_voz_de_la_musica
+C 0x9DA2 tres voces
+C 0x9DA8 dos bytes por voz
+C 0x9DB0 por 6
+C 0x9DB1 por seis
+C 0x9DB4 dos bytes por direccion
+C 0x9DB6 sus listas
+C 0x9DBB la lista
+C 0x9DBF la empieza
+C 0x9DC5 y otra vuelta
+L 0x9DC8 mira_los_pedidos
+C 0x9DC8 los sonidos pedidos, uno por bit
+C 0x9DCB mira si es cero
+C 0x9DCF del bit 0 al 5
+C 0x9DD4 guarda el sonido que se mira
+L 0x9DD7 otro_pedido
+C 0x9DD8 seis
+C 0x9DDD los sonidos pedidos, uno por bit
+C 0x9DE0 pedido?
+C 0x9DE9 guarda lo que suena: 0 a 5 un sonido, 6 la llamada, 7 y 8 las musicas
+C 0x9DED si hay varios, gana el de numero mas alto
+C 0x9DEE la mitad: 0 y 1 empiezan por la voz 0; 2 y 3, por la 1; 4 y 5 solo pisan la 2
+L 0x9DF1 otra_voz_del_sonido
+C 0x9DF1 hasta la voz 2
+C 0x9DF6 dos bytes por voz
+C 0x9DFC cual de los sonidos
+C 0x9E04 por seis
+C 0x9E07 dos bytes por direccion
+C 0x9E09 sus listas
+C 0x9E0E la lista
+C 0x9E13 la empieza
+C 0x9E18 y otra vuelta
+L 0x9E1B pedido_siguiente
+C 0x9E22 guarda el sonido que se mira
+C 0x9E25 y otra vuelta
+L 0x9E28 mira_la_llamada
+C 0x9E28 si Jean grita
+C 0x9E2F y suena la musica
+C 0x9E32 mira si es menos de 7
+C 0x9E37 la llamada
+C 0x9E39 lo que suena: 0 a 5 un sonido, 6 la llamada, 7 y 8 las musicas: 6
+C 0x9E3C se queda sonando en la voz 1
+C 0x9E3F la voz
+C 0x9E41 la voz A, con la lista DE
+L 0x9E47 mira_si_ya_no_llama
+C 0x9E47 si esta llamando a Picot
+C 0x9E4A mira si es cero
+C 0x9E4E si la voz 1 sigue con la llamada
+C 0x9E51 la lista de la voz 1
+L 0x9E5B callan_la_llamada
+C 0x9E60 lo que suena: 0 a 5 un sonido, 6 la llamada, 7 y 8 las musicas: 0xFF
+C 0x9E63 una lista vacia
+C 0x9E66 la voz
+C 0x9E68 la voz A, con la lista DE
+L 0x9E6B avanza_las_voces
+C 0x9E6C los sonidos pedidos, uno por bit: a cero
+C 0x9E70 la voz 0
+C 0x9E77 al acabar, la musica empieza otra vez. Un sonido le quita una o dos voces, que no vuelven hasta entonces
+C 0x9E79 cual de las dos musicas toca: 0xFF
+L 0x9E7C las_otras_dos
+C 0x9E7E un paso de la voz A: 0 si su lista se ha acabado
+C 0x9E83 un paso de la voz A: 0 si su lista se ha acabado
+C 0x9E8A lo que suena: 0 a 5 un sonido, 6 la llamada, 7 y 8 las musicas: 0xFF
+L 0x9E8E avanza_una_voz Un paso de la voz A: 0 si su lista se ha acabado
+C 0x9E8E la voz: 0xFF
+C 0x9E94 lo que le queda a la nota, por voz
+C 0x9E98 guarda lo que le queda a la nota de esa voz
+C 0x9E9C le toca nota nueva
+C 0x9EA1 255: ya acabo
+C 0x9EA5 un paso menos
+L 0x9EA6 sigue_la_nota
+C 0x9EA6 devuelve 1
+L 0x9EA9 lee_la_lista
+C 0x9EA9 la voz
+C 0x9EAE dos bytes por voz
+C 0x9EB0 por donde va la lista de cada voz
+C 0x9EB4 la direccion
+C 0x9EBA el valor
+C 0x9EBE los dos bits altos: que es
+C 0x9EC0 los dos bits bajos
+C 0x9EC3 0xC0: vuelve al principio
+C 0x9EC8 dos bytes por voz
+C 0x9ECC el principio de la lista de cada voz
+C 0x9ED0 el principio
+C 0x9ED6 dos bytes por voz
+C 0x9ED7 por donde va la lista de cada voz
+C 0x9EDB desde ahi otra vez
+C 0x9EDE y otra vuelta
+L 0x9EE1 mira_la_duracion
+C 0x9EE1 0x40: cuanto dura cada nota
+C 0x9EE8 el sitio de esa voz
+C 0x9EE9 lo que dura cada nota, por voz
+C 0x9EED la duracion
+C 0x9EEF dos bytes por voz
+C 0x9EF2 por donde va la lista de cada voz
+C 0x9EF6 el byte siguiente
+C 0x9EFD y otra vuelta
+L 0x9F00 mira_la_nota
+C 0x9F05 0x3F: fin
+C 0x9F0A el registro
+C 0x9F0B y volumen a cero
+C 0x9F0D el valor
+C 0x9F0F E, en el registro A del PSG
+C 0x9F12 255: esta voz ya no suena
+C 0x9F14 lo que le queda a la nota de esa voz
+C 0x9F18 devuelve 0
+L 0x9F1A toca_la_nota
+C 0x9F1D la nota de cada voz
+C 0x9F25 dos bytes por voz
+C 0x9F27 por donde va la lista de cada voz
+C 0x9F2B los dos bytes de la tabla
+C 0x9F2E el byte siguiente
+C 0x9F36 lo que dura cada nota, por voz
+C 0x9F39 el sitio de esa voz
+C 0x9F3B lo que le queda a la nota de esa voz
+C 0x9F3E lo que dura
+C 0x9F43 guarda la voz
+C 0x9F47 la nota de cada voz
+C 0x9F4E dos bytes por nota
+C 0x9F4F el periodo
+C 0x9F53 los dos bytes de la tabla
+C 0x9F57 dos registros por voz
+C 0x9F5A guarda la voz
+C 0x9F5E el registro bajo de esa voz
+C 0x9F62 la parte alta del periodo
+C 0x9F63 la voz
+C 0x9F68 y el alto
+C 0x9F70 siempre a todo volumen: no hay envolvente
+C 0x9F72 E, en el registro A del PSG
+C 0x9F75 devuelve 1
+L 0x9F78 silencio
+C 0x9F78 0x80: silencio
+C 0x9F7C lo que dura el silencio
+C 0x9F7D lo que le queda a la nota de esa voz
+C 0x9F82 el registro
+C 0x9F85 volumen a cero
+C 0x9F88 E, en el registro A del PSG
+C 0x9F8E dos bytes por voz
+C 0x9F8F por donde va la lista de cada voz
+C 0x9F93 los dos bytes de la tabla
+C 0x9F95 el byte siguiente
+C 0x9F9A devuelve 1
+D 0x9F9D 0x9FA9 bloques_de_la_calle Los seis dibujos de la calle; el primero, 0xE12A, es memoria a cero
+F 0x9F9D w6
+B 0x9FA9 ===== DIBUJOS A LA VRAM =====
+L 0x9FA9 carga_los_dibujos Lo que no cambia de una sala a otra
+C 0x9FAF los dos estallidos
+C 0x9FB2 BC bytes de HL (memoria) a DE (VRAM)
+C 0x9FBB estallido 2
+C 0x9FBE BC bytes de HL (memoria) a DE (VRAM)
+C 0x9FC1 seis bloques, desde el caracter 0xC0
+L 0x9FC5 otro_bloque_de_la_calle
+C 0x9FCF dos bytes por bloque
+C 0x9FD0 los seis dibujos de la calle
+C 0x9FD4 los dos bytes de la tabla, en HL
+C 0x9FD8 lo carga
+C 0x9FE0 cuatro caracteres por bloque
+C 0x9FE3 y otra vuelta
+L 0x9FE6 rejas_y_sprites
+C 0x9FE6 la reja cerrada
+C 0x9FE8 bloque 24
+C 0x9FEB el bloque HL (32 bytes de dibujo y sus colores) desde el caracter E, en los tres tercios
+C 0x9FEE y la abierta
+C 0x9FF0 bloque 25
+C 0x9FF3 el bloque HL (32 bytes de dibujo y sus colores) desde el caracter E, en los tres tercios
+L 0x9FF9 sprites_de_jean_y_picot Las dos tablas, con los colores
+C 0x9FFE amarillo claro
+C 0xA000 el color, en la pila
+C 0xA004 y el dibujo
+C 0xA00A guarda su dibujo
+C 0xA00E y 191: fuera del campo
+C 0xA012 guarda el sprite que se colorea
+C 0xA016 sprite A: y C, x E, y en la pila el dibujo y el color
+C 0xA019 fuera los parametros de la pila
+C 0xA01B azul: Jean lleva estos dos
+C 0xA01D el color
+C 0xA01E el dibujo siguiente
+C 0xA025 guarda su dibujo
+C 0xA028 el sprite que se colorea
+C 0xA02B el sprite siguiente
+C 0xA02C la x
+C 0xA02E la y
+C 0xA030 guarda el sprite que se colorea
+C 0xA033 sprite A: y C, x E, y en la pila el dibujo y el color
+C 0xA036 fuera los parametros de la pila
+C 0xA038 blanco: los ojos de Picot
+C 0xA03A el color
+C 0xA03B el dibujo siguiente
+C 0xA042 guarda su dibujo
+C 0xA045 el sprite que se colorea
+C 0xA049 la x
+C 0xA04B la y
+C 0xA04D guarda el sprite que se colorea
+C 0xA050 sprite A: y C, x E, y en la pila el dibujo y el color
+C 0xA053 fuera los parametros de la pila
+C 0xA055 cian: el cuerpo, que cambia con el nivel
+C 0xA057 el color
+C 0xA058 el dibujo siguiente
+C 0xA05D guarda su dibujo
+C 0xA062 el sprite que se colorea
+C 0xA066 la x
+C 0xA068 la y
+C 0xA06A sprite A: y C, x E, y en la pila el dibujo y el color
+C 0xA06D fuera los parametros de la pila
+C 0xA071 los mismos en la segunda tabla
+C 0xA073 y otra vuelta
+L 0xA076 sprites_de_los_bichos
+L 0xA079 otro_sprite_de_bicho
+C 0xA079 ocho bichos
+C 0xA07E sin color: lo pone cada sala
+C 0xA083 su dibujo
+C 0xA088 guarda su dibujo
+C 0xA08C x 255
+C 0xA091 su sitio en las dos tablas
+C 0xA092 guarda el sprite que se colorea
+C 0xA096 sprite A: y C, x E, y en la pila el dibujo y el color
+C 0xA099 fuera los parametros de la pila
+C 0xA09E el mismo dibujo
+C 0xA0A3 cual
+C 0xA0A5 43 menos el sprite
+C 0xA0A9 la x
+C 0xA0AB la y
+C 0xA0AD sprite A: y C, x E, y en la pila el dibujo y el color
+C 0xA0B0 fuera los parametros de la pila
+C 0xA0B6 por 4
+C 0xA0BA por 4
+C 0xA0BC mas 4: por 20
+C 0xA0C1 su numero
+C 0xA0C5 y otra vuelta
+L 0xA0C8 sprites_del_grito
+C 0xA0C8 blanco
+C 0xA0CE la y
+C 0xA0D0 la x
+C 0xA0D2 el sprite 12
+C 0xA0D4 sprite A: y C, x E, y en la pila el dibujo y el color
+C 0xA0D7 fuera los parametros de la pila
+C 0xA0D9 rojo en la segunda tabla: parpadea entre los dos
+C 0xA0DF la y
+C 0xA0E1 la x
+C 0xA0E3 cual
+C 0xA0E5 sprite A: y C, x E, y en la pila el dibujo y el color
+C 0xA0E8 fuera los parametros de la pila
+C 0xA0EA el dibujo del grito
+C 0xA0F0 el bocadillo de Jean cuando llama
+C 0xA0F3 BC bytes de HL (memoria) a DE (VRAM)
+C 0xA0F6 la primera tabla de sprites
+C 0xA0F8 el registro 5 del VDP: 0x36 o 0x37: 0x36
+L 0xA0FC otro_espejo Cuarenta dibujos dobles, dados la vuelta en RAM
+C 0xA0FC cuarenta
+C 0xA102 dos bytes por direccion
+C 0xA103 a donde va
+C 0xA106 dos bytes por dibujo
+C 0xA108 los dos bytes de la tabla
+C 0xA10E dos bytes por direccion
+C 0xA10F de donde sale
+C 0xA112 dos bytes por dibujo
+C 0xA113 los dos bytes de la tabla, en HL
+C 0xA117 64 bytes
+C 0xA11A a la RAM
+C 0xA11B BC bytes de HL a DE
+C 0xA120 los dos sprites de cada uno
+C 0xA128 los 32 bytes de HL, en espejo
+C 0xA12D y otra vuelta
+L 0xA130 carga_sprite_y_espejo El dibujo HL en el sprite E, y su espejo C dibujos mas alla
+C 0xA130 guarda el dibujo que se copia en espejo
+C 0xA133 32 bytes de pila
+C 0xA136 en la pila
+C 0xA138 el dibujo que se copia en espejo
+C 0xA13F en la pila
+C 0xA141 guarda cuantos sprites mas alla va el espejo
+C 0xA147 el sprite, a A
+C 0xA148 guarda el sprite donde va
+C 0xA14D una copia
+C 0xA150 los dibujos de los sprites
+C 0xA154 el sprite donde va
+C 0xA15A ocho bytes por dibujo
+C 0xA165 en la pila
+C 0xA166 el directo
+C 0xA16C en la pila
+C 0xA16D le da la vuelta
+C 0xA177 cuantos sprites mas alla va el espejo
+C 0xA17B mas alla
+C 0xA17F ocho bytes por dibujo
+C 0xA18A en la pila
+C 0xA18B y el espejo
+C 0xA191 en la pila
+D 0xA194 0xA1B7 colores_de_los_bichos Veinte colores para las chispas y quince para las especies
+F 0xA194 20,15
+L 0xA1B7 carga_los_bichos Los dibujos y el color de la especie de la sala: solo cabe una clase
+C 0xA1B7 la especie del guardian de la sala, o 15 si no lo hay
+C 0xA1BA si no la dice la sala
+C 0xA1BF la especie del guardian de la sala, o 15 si no lo hay
+C 0xA1C5 el tercer bloque de la sala, o una especie
+C 0xA1C8 el tercer bloque, si es de los que se mueven
+C 0xA1C9 mira si es 0x93 o mas
+C 0xA1CE el tercer bloque de la sala, o una especie
+L 0xA1D4 la_del_segundo_bloque
+C 0xA1D4 el segundo bloque de la sala, o una especie
+L 0xA1D7 mira_que_clase_es
+C 0xA1D7 guarda la especie de la sala
+C 0xA1DA con el bit 7, chispas
+C 0xA1DF los colores de las especies van detras de los de las chispas
+L 0xA1E5 colores_de_chispa
+L 0xA1E8 color_de_la_especie
+C 0xA1EF veinte colores para las chispas y quince para las especies
+C 0xA1F3 el color
+C 0xA1F4 guarda el color de los bichos
+L 0xA1F8 colorea_otro_sprite
+C 0xA1F8 los ocho bichos
+C 0xA204 por 4
+C 0xA206 el color, en el cuarto byte
+C 0xA20D el color de los bichos
+C 0xA210 el byte
+C 0xA212 E, en la direccion HL de la VRAM
+C 0xA21A cuatro bytes por sprite
+C 0xA21C 159 menos el sitio
+C 0xA229 E, en la direccion HL de la VRAM
+C 0xA22E y otra vuelta
+L 0xA231 dibujos_de_la_especie
+L 0xA23D otro_dibujo_de_especie
+C 0xA23F seis
+C 0xA243 guarda el sprite que toca
+C 0xA24C dos bytes por dibujo
+C 0xA24D la especie de la sala
+C 0xA250 doce bytes por especie
+C 0xA252 por 4
+C 0xA254 por 12
+C 0xA256 dos bytes por direccion
+C 0xA258 seis sprites por especie
+C 0xA25C mas el que toque
+C 0xA25D los dos bytes de la tabla
+C 0xA25F los dos bytes
+C 0xA262 el sprite que toca
+C 0xA265 en que sprite
+C 0xA266 y su espejo, seis mas alla
+C 0xA268 el dibujo HL en el sprite E, y su espejo C dibujos mas alla
+C 0xA26E el sprite siguiente
+C 0xA270 y otra vuelta
+L 0xA273 dibujos_de_la_chispa
+C 0xA278 guarda la especie de la sala
+C 0xA27C las que no lo son
+L 0xA283 otro_dibujo_de_chispa
+C 0xA285 dos
+C 0xA289 guarda el sprite que toca
+C 0xA292 dos bytes por dibujo
+C 0xA293 la especie de la sala
+C 0xA296 cuatro bytes por especie
+C 0xA298 por 4
+C 0xA29A dos sprites por cada una de las veinte chispas
+C 0xA29D mas el que toque
+C 0xA29F los dos bytes de la tabla
+C 0xA2A0 los dos bytes
+C 0xA2A4 el sprite que toca
+C 0xA2A7 en que sprite
+C 0xA2A8 y su espejo, dos mas alla
+C 0xA2AA el dibujo HL en el sprite E, y su espejo C dibujos mas alla
+C 0xA2B0 el sprite siguiente
+C 0xA2B2 y otra vuelta
+L 0xA2B5 carga_los_bloques Los bloques de la sala nueva, desde el caracter 0xE0: los de la vieja siguen en 0xC0 mientras corre
+C 0xA2B5 sitio en la pila
+C 0xA2B8 en la pila
+C 0xA2BA el ladrillo
+C 0xA2BC el ladrillo de la sala
+C 0xA2C2 dos bytes por bloque
+C 0xA2C3 el dibujo de cada bloque: 0 a 0x1E los de las salas, 0x20 y 0x21 el ladrillo, 0x2D y 0x2E las cajas, 0x32 a 0x39 las cosas
+C 0xA2C7 los dos bytes de la tabla, en HL
+C 0xA2CB desde el caracter 0xE4
+C 0xA2CE el segundo
+C 0xA2D0 el segundo bloque de la sala, o una especie
+C 0xA2D3 sin el bit 7
+C 0xA2D8 dos bytes por direccion
+C 0xA2D9 el dibujo de cada bloque: 0 a 0x1E los de las salas, 0x20 y 0x21 el ladrillo, 0x2D y 0x2E las cajas, 0x32 a 0x39 las cosas
+C 0xA2DD los dos bytes de la tabla, en HL
+C 0xA2E1 desde el 0xE8
+C 0xA2E4 y el tercero
+C 0xA2E6 el tercer bloque de la sala, o una especie
+C 0xA2E9 sin el bit 7
+C 0xA2EE dos bytes por direccion
+C 0xA2EF el dibujo de cada bloque: 0 a 0x1E los de las salas, 0x20 y 0x21 el ladrillo, 0x2D y 0x2E las cajas, 0x32 a 0x39 las cosas
+C 0xA2F3 los dos bytes de la tabla, en HL
+C 0xA2F7 desde el 0xEC
+C 0xA2FA el fondo, en la pila para cambiarle el color
+C 0xA300 en la pila
+C 0xA302 gris: el techo y el suelo
+C 0xA305 BC bytes de HL a DE
+C 0xA308 desde que caracter
+C 0xA30D en la pila
+C 0xA30E desde el 0xF0
+C 0xA311 el numero de sala JX, o 0 en un piso
+C 0xA314 mira si es cero
+C 0xA318 negro en las salas JX
+L 0xA31D fondo_de_los_pisos
+C 0xA31D verde oscuro en los pisos
+L 0xA31F carga_el_fondo
+C 0xA31F el byte 32 es el color
+C 0xA322 en la pila
+C 0xA324 y desde el 0xE0
+C 0xA329 en la pila
+C 0xA32A el bloque HL (32 bytes de dibujo y sus colores) desde el caracter E, en los tres tercios
+C 0xA330 en la pila
+L 0xA333 cambia_de_juego Copia los caracteres 0xE0-0xFF a 0xC0-0xDF y resta 0x20 a los nombres del campo
+L 0xA334 otro_tercio
+C 0xA334 los tres tercios
+C 0xA33F tercio, por 0x800
+C 0xA342 los dibujos desde el caracter 0xC0
+L 0xA34A otro_byte_del_juego
+C 0xA34B 256 bytes
+C 0xA351 256 bytes mas alla
+C 0xA353 guarda cuantos bytes van
+C 0xA357 el dibujo
+C 0xA35D y lo escribe
+C 0xA361 guarda el byte de la pantalla que toca
+C 0xA365 los colores de los de 0xE0
+C 0xA369 y su color
+C 0xA372 y los de 0xC0
+C 0xA378 E, en la direccion HL de la VRAM
+C 0xA37B cuantos bytes van
+C 0xA382 y otra vuelta
+L 0xA385 tercio_siguiente
+C 0xA387 y otra vuelta
+L 0xA38A corrige_los_nombres
+C 0xA38D desde la fila 4
+C 0xA391 guarda el byte de la pantalla que toca
+L 0xA397 otro_nombre_del_campo
+C 0xA397 veinte filas
+C 0xA398 contra 0x280, en 16 bits
+C 0xA3A3 las columnas 0 y 1, no
+C 0xA3AA contra 0x2, en 16 bits
+C 0xA3B2 el byte de la pantalla que toca
+C 0xA3B6 el nombre
+C 0xA3B9 menos 0x20
+C 0xA3BD lo vuelve a poner
+L 0xA3C0 nombre_siguiente
+C 0xA3C2 el byte de la pantalla que toca
+C 0xA3C6 guarda el byte de la pantalla que toca
+C 0xA3C9 y otra vuelta
+L 0xA3CC carga_un_bloque El bloque HL (32 bytes de dibujo y sus colores) desde el caracter E, en los tres tercios
+L 0xA3CD otro_tercio_del_bloque
+C 0xA3CD tres
+C 0xA3D2 guarda el caracter donde va
+C 0xA3D6 guarda el bloque que se carga
+C 0xA3DA el tercio
+C 0xA3DC por 0x800
+C 0xA3DF por 8
+C 0xA3E5 el caracter donde va
+C 0xA3EC ocho bytes por caracter
+C 0xA3F0 guarda el caracter donde va
+C 0xA3F8 el bloque que se carga
+C 0xA3FF los 32 bytes del dibujo
+C 0xA403 guarda el bloque que se carga
+C 0xA406 detras del dibujo, el color
+C 0xA40A los cuatro bits del fondo
+C 0xA40C sin fondo: un solo color para todo
+C 0xA40F el bloque que se carga
+C 0xA41D 32 bytes iguales
+L 0xA423 bloque_con_colores
+C 0xA42E 32 bytes de color
+C 0xA431 BC bytes de HL (memoria) a DE (VRAM)
+L 0xA434 tercio_siguiente_del_bloque
+C 0xA436 el bloque que se carga
+C 0xA43A el caracter donde va
+C 0xA43F y otra vuelta
+L 0xA442 da_la_vuelta_al_sprite Los 32 bytes de HL, en espejo
+C 0xA442 en BC, la direccion
+L 0xA446 otra_fila_del_sprite
+C 0xA447 dieciseis filas
+C 0xA44A desde el punto de la izquierda
+C 0xA44F guarda la fila del dibujo que se da la vuelta
+C 0xA453 y desde el de la derecha
+C 0xA459 guarda la mitad izquierda
+C 0xA45F guarda la mitad derecha
+L 0xA463 otro_punto_del_sprite
+C 0xA46B la fila del dibujo que se da la vuelta
+C 0xA470 guarda el punto de la izquierda
+C 0xA473 un punto de la izquierda
+C 0xA477 la mitad derecha
+C 0xA47A pasa a la derecha
+C 0xA47B lo pone en la mitad derecha
+L 0xA47E mira_la_derecha
+C 0xA487 la otra mitad del dibujo
+C 0xA489 y uno de la derecha
+C 0xA48A el punto de la izquierda
+C 0xA491 la mitad izquierda
+C 0xA495 lo pone en la mitad izquierda
+C 0xA496 a la izquierda
+C 0xA499 guarda la mitad izquierda
+L 0xA49C punto_siguiente
+C 0xA49D el punto siguiente
+C 0xA4A2 y el anterior
+C 0xA4A7 y otra vuelta
+L 0xA4AA guarda_la_fila
+C 0xA4AE la fila del dibujo que se da la vuelta
+C 0xA4B4 guarda la fila del dibujo que se da la vuelta
+C 0xA4B8 la mitad izquierda
+C 0xA4BC la mitad izquierda
+C 0xA4BF la otra mitad esta 16 mas alla
+C 0xA4C6 la fila del dibujo que se da la vuelta
+C 0xA4CD la mitad derecha
+C 0xA4D0 la mitad derecha
+C 0xA4D3 y otra vuelta
+L 0xA4D6 cambia_la_tabla_de_sprites En cada interrupcion, la otra tabla: 0x1B00 o 0x1B80
+C 0xA4D6 el registro 5
+C 0xA4D8 el registro 5 del VDP: 0x36 o 0x37
+C 0xA4DB 0x36 y 0x37
+C 0xA4DD guarda el registro 5 del VDP: 0x36 o 0x37
+C 0xA4E0 el valor A, en el registro E del VDP
+B 0xA4E4 ===== CHOQUES =====
+L 0xA4E4 toca_a_jean 1 si la x (A) y la y (E) estan a menos de una celda de Jean
+C 0xA4E4 guarda la x que se compara con Jean
+C 0xA4E8 la y de Jean, en cuartos de celda
+C 0xA4EB menos la y de Jean, en cuartos de celda
+C 0xA4F3 la x que se compara con Jean
+C 0xA4F6 la x de Jean, en cuartos de celda
+C 0xA4F9 menos la x de Jean, en cuartos de celda
+C 0xA501 devuelve 1
+L 0xA504 no_toca_a_jean
+C 0xA504 devuelve 0
+L 0xA506 toca_a_picot 1 si la x (A) y la y (E) estan a menos de una celda de Picot
+C 0xA506 la x que se compara con Picot: a cero
+C 0xA50A la y de Picot
+C 0xA50D menos la y de Picot
+C 0xA515 la x que se compara con Picot
+C 0xA518 la x de Picot
+C 0xA51B menos la x de Picot
+C 0xA523 devuelve 1
+L 0xA526 no_toca_a_picot
+C 0xA526 devuelve 0
+L 0xA528 puede_andar 1 si desde la x (E) y la y (C) no hay pared hacia ese lado (A)
+C 0xA529 hacia donde se mira: a cero
+C 0xA52D a mitad de una celda, si
+C 0xA532 devuelve 1
+C 0xA535 hacia donde se mira
+C 0xA53C el borde de la derecha
+L 0xA541 borde_izquierdo
+L 0xA542 mira_si_es_el_borde
+C 0xA546 devuelve 0
+L 0xA548 celda_de_al_lado
+C 0xA549 a celdas
+C 0xA550 la y
+C 0xA552 a una celda justa
+C 0xA554 16 por fila
+C 0xA55A hacia donde se mira
+C 0xA55D la direccion, mas uno
+C 0xA562 0xE069: una celda menos, porque se le suma la direccion mas uno
+C 0xA566 la de al lado
+C 0xA567 maciza?
+C 0xA56D a mitad de altura, tambien la de abajo
+C 0xA572 16 mas alla
+C 0xA575 la de debajo
+C 0xA577 el bit 7
+L 0xA57C si_puede_andar
+C 0xA57C devuelve 1
+L 0xA57F no_puede_andar
+C 0xA57F devuelve 0
+L 0xA581 choca_con_la_sala 1 si en la x (A) y la y (E) no cabe: pisa una celda maciza
+C 0xA581 la y que se mira
+C 0xA585 la x que se mira: a cero
+C 0xA588 fuera por la derecha
+C 0xA58D devuelve 1
+L 0xA590 mira_las_celdas
+C 0xA590 a celdas
+C 0xA598 a una celda justa
+C 0xA59A por 4
+C 0xA5A0 la celda
+C 0xA5A3 su celda en el mapa
+C 0xA5A7 la primera
+C 0xA5AC la x que se mira
+C 0xA5AF a caballo de dos columnas
+C 0xA5BC la de la derecha
+L 0xA5C1 si_choca
+C 0xA5C1 devuelve 1
+L 0xA5C4 mira_las_de_abajo
+C 0xA5C4 la y que se mira
+C 0xA5C7 a caballo de dos filas
+C 0xA5D1 la de debajo
+C 0xA5E0 y la cuarta
+L 0xA5E5 si_choca_abajo
+C 0xA5E5 devuelve 1
+L 0xA5E8 no_choca
+C 0xA5E8 devuelve 0
+L 0xA5EA sin_suelo 1 si debajo de la x (A) y la y (E) no hay nada
+C 0xA5EA la x que se mira: a cero
+C 0xA5EE a mitad de una celda, no lo hay
+C 0xA5F3 devuelve 1
+L 0xA5F6 mira_la_celda_de_abajo
+C 0xA5F6 la x que se mira
+C 0xA5F9 a celdas
+C 0xA601 16 por fila
+C 0xA607 el mapa, una fila mas abajo
+C 0xA60C el bit 7
+C 0xA611 la x que se mira
+C 0xA614 a caballo de dos columnas
+C 0xA61B el bit 7
+L 0xA620 no_hay_suelo
+C 0xA620 devuelve 1
+L 0xA623 hay_suelo_debajo
+C 0xA623 devuelve 0
+L 0xA625 sin_techo 1 si encima de la x (A) y la y (E) no hay nada
+C 0xA625 la x que se mira: a cero
+C 0xA629 a mitad de una celda, no lo hay
+C 0xA62E la x que se mira
+C 0xA631 a celdas
+C 0xA639 por 4
+C 0xA63A 16 por fila
+C 0xA63F el mapa, una fila mas arriba
+C 0xA644 el bit 7
+C 0xA649 la x que se mira
+C 0xA64C a caballo de dos columnas
+C 0xA653 el bit 7
+L 0xA658 no_hay_techo
+C 0xA658 devuelve 1
+L 0xA65B hay_techo
+C 0xA65B devuelve 0
+L 0xA65D coge_rombo Si Jean pisa un rombo, lo quita: 100 puntos
+C 0xA65D la x de Jean, en cuartos de celda
+C 0xA660 su centro
+C 0xA662 entre 4
+C 0xA667 la y de Jean, en cuartos de celda
+C 0xA66C entre 4
+C 0xA66E a celdas
+C 0xA670 16 por fila
+C 0xA674 mas la columna
+C 0xA679 su celda
+C 0xA67C su celda en el mapa
+C 0xA67F 0x1E: un rombo
+C 0xA685 el mapa de celdas: 16 por fila; con el bit 7, macizo
+C 0xA688 su celda en el mapa
+C 0xA689 hueco
+C 0xA68B el sonido 2
+C 0xA68D los sonidos pedidos, uno por bit: 4
+C 0xA690 el estado de la sala
+C 0xA693 los que queden no saldran la proxima vez que se entre en la sala
+C 0xA695 guarda el estado de la sala
+C 0xA698 cien puntos
+C 0xA69A A centenas de puntos, y las vidas que tocan
+C 0xA69E la celda, otra vez
+C 0xA69F entre 16
+C 0xA6A3 la fila
+C 0xA6A6 la fila
+C 0xA6A7 la columna
+C 0xA6A8 la columna
+C 0xA6AB lo borra
+C 0xA6AD el bloque de 2 x 2 caracteres C en la columna A y la fila E del campo
+B 0xA6B1 ===== FUERZA =====
+L 0xA6B1 suma_a_picot A, con signo, a la fuerza de Picot
+C 0xA6B1 por el signo: suma 100
+C 0xA6B6 la fuerza de Picot, hasta 255
+C 0xA6BA y resta 100
+C 0xA6BE guarda la fuerza de Picot, hasta 255
+C 0xA6C1 255 como mucho
+C 0xA6C4 HL contra DE, con signo: acarreo si HL es menor
+C 0xA6CD guarda la fuerza de Picot, hasta 255
+L 0xA6D3 mira_si_es_negativa
+C 0xA6D3 la fuerza de Picot, hasta 255
+C 0xA6D6 mira el signo
+C 0xA6DB cero como poco
+C 0xA6DE guarda la fuerza de Picot, hasta 255
+L 0xA6E1 pinta_su_barra
+C 0xA6E1 su barra, su nivel y su color
+L 0xA6E5 suma_a_jean A, con signo, a la fuerza de Jean. Devuelve la que queda
+C 0xA6E6 la fuerza de Jean, hasta 63
+C 0xA6EA guarda la fuerza de Jean, hasta 63
+C 0xA6ED por debajo de cero
+C 0xA6F2 cero
+C 0xA6F3 la fuerza de Jean, hasta 63: a cero
+L 0xA6F6 mira_si_sobra
+C 0xA6F6 la fuerza de Jean, hasta 63
+C 0xA6F9 115 o mas
+C 0xA6FE las vidas de reserva de Jean
+C 0xA701 y menos de nueve vidas
+C 0xA706 las vidas de reserva de Jean
+C 0xA709 una vida
+L 0xA70A mira_el_tope
+C 0xA70A la fuerza de Jean, hasta 63
+C 0xA70D 63 como mucho
+C 0xA714 la fuerza de Jean, hasta 63: 0x3F
+L 0xA717 pinta_la_de_jean
+C 0xA717 su barra y sus vidas
+C 0xA71A la fuerza de Jean, hasta 63
+B 0xA71E ===== LA COSA =====
+L 0xA71E toca_la_cosa 1 si la x (A) y la y (E) tocan la cosa por un lado, o por encima o por debajo
+C 0xA71E guarda la x que se compara con la cosa
+C 0xA721 la x de la cosa
+C 0xA724 menos la x de la cosa
+C 0xA72D la y de la cosa
+C 0xA730 menos la y de la cosa
+L 0xA738 por_encima
+C 0xA738 la x que se compara con la cosa
+C 0xA73B la x de la cosa
+C 0xA73E menos la x de la cosa
+C 0xA747 la y de la cosa
+C 0xA74A menos la y de la cosa
+L 0xA752 si_la_toca
+C 0xA752 devuelve 1
+L 0xA755 no_la_toca
+C 0xA755 devuelve 0
+L 0xA757 mira_la_cosa Picot abre la caja y Jean coge lo que hay. 1 si era Marie
+C 0xA757 el estado de la sala
+C 0xA75A ya se ha cogido, o no hay
+C 0xA75F devuelve 0
+L 0xA761 esta_a_la_vista
+C 0xA761 el estado de la sala
+C 0xA764 el bit 6: se ve
+C 0xA769 la y de Jean, en cuartos de celda
+C 0xA76C la y
+C 0xA76D la x de Jean, en cuartos de celda
+C 0xA770 Jean la toca?
+C 0xA774 no
+C 0xA777 ya no esta
+C 0xA77A el sonido 2
+C 0xA77F guarda los sonidos pedidos, uno por bit
+C 0xA782 la borra
+C 0xA785 la cosa de la sala
+C 0xA788 y hace lo suyo
+L 0xA78C mira_si_la_abre
+C 0xA78C la y de Picot
+C 0xA78F la y
+C 0xA790 la x de Picot
+C 0xA793 Picot la toca?
+C 0xA797 no
+C 0xA79A el sonido 2
+C 0xA79F guarda los sonidos pedidos, uno por bit
+C 0xA7A2 borra la caja
+C 0xA7A5 donde esta la cosa: 0 no hay, 1 a 6 trampa, 7 a 13 caja, 14 a la vista, 15 la suelta un bicho
+C 0xA7A8 una trampa
+C 0xA7AD la cosa no vuelve
+C 0xA7B0 en vez de cosa, un bicho de esa especie
+C 0xA7B3 el bicho que guarda la cosa, o 0
+C 0xA7B6 su especie
+C 0xA7BE su fuerza
+C 0xA7C3 el bicho que guarda la cosa, o 0
+C 0xA7C6 la fuerza
+C 0xA7CB la fuerza de esa especie
+C 0xA7CE vueltas aturdido
+C 0xA7D2 aturdido cinco vueltas
+C 0xA7D4 el bicho que guarda la cosa, o 0
+C 0xA7D7 el dibujo
+C 0xA7DD el dibujo del estallido
+C 0xA7E0 aparece
+C 0xA7E6 guarda el bicho que guarda la cosa, o 0
+L 0xA7EC la_caja_se_abre
+C 0xA7EC la pone a la vista: Jean ya puede cogerla
+L 0xA7EF nada_mas
+C 0xA7EF devuelve 0
+L 0xA7F1 ensena_la_cosa La pone a la vista: Jean ya puede cogerla
+C 0xA7F1 la cosa de la sala
+C 0xA7F4 guarda que dibujo lleva la cosa
+C 0xA7F7 las ocho llaves tienen el mismo dibujo
+C 0xA7FE que dibujo lleva la cosa: 8
+L 0xA801 dibujo_de_la_cosa_abierta
+C 0xA801 que dibujo lleva la cosa
+C 0xA804 desde el dibujo 0x32
+C 0xA806 guarda que dibujo lleva la cosa
+C 0xA809 el estado de la sala
+C 0xA80C el bit 6 del estado
+C 0xA80E guarda el estado de la sala
+L 0xA815 quita_la_cosa La celda, vacia, y apuntado que ya se ha cogido
+C 0xA815 el estado de la sala
+C 0xA818 el bit 7 del estado
+C 0xA81A guarda el estado de la sala
+C 0xA81D la celda de la cosa
+C 0xA823 el mapa de celdas: 16 por fila; con el bit 7, macizo
+C 0xA827 hueco
+D 0xA82A 0xA830 aspecto_de_las_cajas Dos dibujos propios y cuatro que son el ladrillo, el fondo, el segundo bloque y el tercero de la sala: esas no se distinguen
+F 0xA82A 6
+L 0xA830 pinta_la_caja
+C 0xA832 que dibujo lleva la cosa
+C 0xA835 los seis aspectos de la caja
+C 0xA83A que dibujo lleva la cosa
+C 0xA840 dos dibujos propios y cuatro que son el ladrillo, el fondo, el segundo bloque y el tercero de la sala: esas no se distinguen
+L 0xA845 mira_si_lleva_dibujo
+C 0xA846 desde 0xC0, un caracter que ya esta puesto
+C 0xA84B caracteres 0xB8 a 0xBB
+C 0xA84E que dibujo lleva la cosa
+C 0xA851 las dos con dibujo
+C 0xA856 que dibujo lleva la cosa
+L 0xA85C caja_con_dibujo
+C 0xA85C que dibujo lleva la cosa
+L 0xA861 carga_el_dibujo_de_la_caja
+C 0xA864 dos bytes por direccion
+C 0xA865 el dibujo de cada bloque: 0 a 0x1E los de las salas, 0x20 y 0x21 el ladrillo, 0x2D y 0x2E las cajas, 0x32 a 0x39 las cosas
+C 0xA869 los dos bytes de la tabla, en HL
+C 0xA86D el bloque HL (32 bytes de dibujo y sus colores) desde el caracter E, en los tres tercios
+L 0xA871 pinta_la_caja_en_su_celda
+C 0xA871 la y de la cosa
+C 0xA874 de cuartos de celda a caracteres
+C 0xA877 la fila
+C 0xA878 la x de la cosa
+C 0xA87B la mitad
+C 0xA87E el bloque de 2 x 2 caracteres C en la columna A y la fila E del campo
+L 0xA882 borra_la_caja
+C 0xA882 el fondo de la sala
+C 0xA884 la y de la cosa
+C 0xA887 la mitad
+C 0xA88A la fila
+C 0xA88B la x de la cosa
+C 0xA88E la mitad
+C 0xA891 el bloque de 2 x 2 caracteres C en la columna A y la fila E del campo
+D 0xA895 0xA899 rejas Las dos celdas de la reja en la JX 10 y en la JX 11: fila y columna
+F 0xA895 2
+L 0xA899 pinta_la_reja En las JX 10 y 11, cerrada o abierta segun las llaves
+C 0xA899 el numero de sala JX, o 0 en un piso
+C 0xA89C solo en esas dos
+C 0xA89F dos celdas
+L 0xA8A1 otra_reja
+C 0xA8A5 el numero de sala JX, o 0 en un piso
+C 0xA8A8 dos bytes por sala
+C 0xA8AD la fila y la columna
+C 0xA8B0 las dos celdas de la reja en la JX 10 y en la JX 11: fila y columna
+C 0xA8B5 guarda la celda de la reja
+C 0xA8B9 entre 16
+C 0xA8BD la fila
+C 0xA8C1 las llaves que se llevan
+C 0xA8C4 las ocho
+C 0xA8C9 abierta
+L 0xA8CE reja_cerrada
+L 0xA8D0 pinta_esa_reja
+C 0xA8D0 el caracter
+C 0xA8D1 la celda de la reja
+C 0xA8D4 los cuatro bits bajos
+C 0xA8D6 la columna
+C 0xA8D7 la pinta
+C 0xA8DC la celda
+C 0xA8DE el mapa de celdas: 16 por fila; con el bit 7, macizo
+C 0xA8E1 su celda en el mapa
+C 0xA8E2 las llaves que se llevan
+C 0xA8E5 mira si es menos de 8
+C 0xA8EA se puede pasar
+L 0xA8EF reja_maciza
+C 0xA8EF el bit 7: maciza
+L 0xA8F1 apunta_la_reja
+C 0xA8F3 y otra vuelta
+D 0xA8F6 0xABCE demostracion Dos bytes por paso: vueltas, y direccion (con el bit 7, el boton)
+F 0xA8F6 16
+D 0xABCE 0xAC0E jean_00 
+F 0xABCE 16
+D 0xAC0E 0xAC4E jean_01 
+F 0xAC0E 16
+D 0xAC4E 0xAC8E jean_02 
+F 0xAC4E 16
+D 0xAC8E 0xACCE jean_03 
+F 0xAC8E 16
+D 0xACCE 0xAD0E jean_04 
+F 0xACCE 16
+D 0xAD0E 0xAD4E jean_05 
+F 0xAD0E 16
+D 0xAD4E 0xAD8E jean_06 
+F 0xAD4E 16
+D 0xAD8E 0xADCE jean_07 
+F 0xAD8E 16
+D 0xADCE 0xAE0E jean_08 
+F 0xADCE 16
+D 0xAE0E 0xAE4E jean_09 
+F 0xAE0E 16
+D 0xAE4E 0xAE8E jean_10 
+F 0xAE4E 16
+D 0xAE8E 0xAECE jean_11 
+F 0xAE8E 16
+D 0xAECE 0xAF0E jean_12 
+F 0xAECE 16
+D 0xAF0E 0xAF4E jean_13 
+F 0xAF0E 16
+D 0xAF4E 0xAF8E jean_14 
+F 0xAF4E 16
+D 0xAF8E 0xAFCE jean_15 
+F 0xAF8E 16
+D 0xAFCE 0xB00E jean_16 
+F 0xAFCE 16
+D 0xB00E 0xB04E jean_17 
+F 0xB00E 16
+D 0xB04E 0xB08E jean_18 
+F 0xB04E 16
+D 0xB08E 0xB0CE jean_19 
+F 0xB08E 16
+D 0xB0CE 0xB10E jean_20 
+F 0xB0CE 16
+D 0xB10E 0xB14E jean_21 
+F 0xB10E 16
+D 0xB14E 0xB18E jean_22 
+F 0xB14E 16
+D 0xB18E 0xB1CE jean_23 
+F 0xB18E 16
+D 0xB1CE 0xB20E jean_24 
+F 0xB1CE 16
+D 0xB20E 0xB24E jean_25 
+F 0xB20E 16
+D 0xB24E 0xB28E picot_00 
+F 0xB24E 16
+D 0xB28E 0xB2CE picot_01 
+F 0xB28E 16
+D 0xB2CE 0xB30E picot_02 
+F 0xB2CE 16
+D 0xB30E 0xB34E picot_03 
+F 0xB30E 16
+D 0xB34E 0xB38E picot_04 
+F 0xB34E 16
+D 0xB38E 0xB3CE picot_05 
+F 0xB38E 16
+D 0xB3CE 0xB40E picot_06 
+F 0xB3CE 16
+D 0xB40E 0xB44E picot_07 
+F 0xB40E 16
+D 0xB44E 0xB48E picot_08 
+F 0xB44E 16
+D 0xB48E 0xB4CE picot_09 
+F 0xB48E 16
+D 0xB4CE 0xB50E picot_10 
+F 0xB4CE 16
+D 0xB50E 0xB54E picot_11 
+F 0xB50E 16
+D 0xB54E 0xB58E picot_12 
+F 0xB54E 16
+D 0xB58E 0xB5CE picot_13 
+F 0xB58E 16
+D 0xB5CE 0xB60E picot_14 
+F 0xB5CE 16
+D 0xB60E 0xB64E picot_15 
+F 0xB60E 16
+D 0xB64E 0xB68E picot_16 
+F 0xB64E 16
+D 0xB68E 0xB6CE picot_17 
+F 0xB68E 16
+D 0xB6CE 0xB70E picot_18 
+F 0xB6CE 16
+D 0xB70E 0xB74E picot_19 
+F 0xB70E 16
+D 0xB74E 0xB78E picot_20 
+F 0xB74E 16
+D 0xB78E 0xB7CE picot_21 
+F 0xB78E 16
+D 0xB7CE 0xB80E picot_22 
+F 0xB7CE 16
+D 0xB80E 0xB84E picot_23 
+F 0xB80E 16
+D 0xB84E 0xB88E picot_24 
+F 0xB84E 16
+D 0xB88E 0xB8CE picot_25 
+F 0xB88E 16
+D 0xB8CE 0xB90E picot_26 
+F 0xB8CE 16
+D 0xB90E 0xB94E picot_27 
+F 0xB90E 16
+D 0xB94E 0xB98E picot_28 
+F 0xB94E 16
+D 0xB98E 0xB9CE picot_29 
+F 0xB98E 16
+D 0xB9CE 0xBA0E picot_30 
+F 0xB9CE 16
+D 0xBA0E 0xBA4E picot_31 
+F 0xBA0E 16
+D 0xBA4E 0xBA8E picot_32 
+F 0xBA4E 16
+D 0xBA8E 0xBACE picot_33 
+F 0xBA8E 16
+D 0xBACE 0xBB0E picot_34 
+F 0xBACE 16
+D 0xBB0E 0xBB4E picot_35 
+F 0xBB0E 16
+D 0xBB4E 0xBB8E picot_36 
+F 0xBB4E 16
+D 0xBB8E 0xBBAE especie_6_0 
+F 0xBB8E 8
+D 0xBBAE 0xBBCE especie_6_1 
+F 0xBBAE 8
+D 0xBBCE 0xBBEE especie_6_2 
+F 0xBBCE 8
+D 0xBBEE 0xBC0E especie_5_0 
+F 0xBBEE 8
+D 0xBC0E 0xBC2E especie_5_1 
+F 0xBC0E 8
+D 0xBC2E 0xBC4E especie_5_2 
+F 0xBC2E 8
+D 0xBC4E 0xBC6E especie_0_0 Tambien especie_1_0, especie_2_0
+F 0xBC4E 8
+D 0xBC6E 0xBC8E especie_0_1 Tambien especie_1_1, especie_2_1
+F 0xBC6E 8
+D 0xBC8E 0xBCAE especie_0_2 Tambien especie_1_2, especie_2_2
+F 0xBC8E 8
+D 0xBCAE 0xBCCE especie_7_0 
+F 0xBCAE 8
+D 0xBCCE 0xBCEE especie_7_1 
+F 0xBCCE 8
+D 0xBCEE 0xBD0E especie_7_2 
+F 0xBCEE 8
+D 0xBD0E 0xBD2E especie_3_1 Tambien especie_4_1, especie_8_1
+F 0xBD0E 8
+D 0xBD2E 0xBD4E especie_3_2 Tambien especie_4_2, especie_8_2
+F 0xBD2E 8
+D 0xBD4E 0xBD6E especie_3_0 Tambien especie_4_0, especie_8_0
+F 0xBD4E 8
+D 0xBD6E 0xBD8E estallido_1 
+F 0xBD6E 8
+D 0xBD8E 0xBDAE estallido_2 
+F 0xBD8E 8
+D 0xBDAE 0xBDCE especie_9_0 Tambien especie_10_0, especie_11_0
+F 0xBDAE 8
+D 0xBDCE 0xBDEE especie_9_3 Tambien especie_10_3, especie_11_3
+F 0xBDCE 8
+D 0xBDEE 0xBE0E especie_9_2 Tambien especie_10_2, especie_11_2
+F 0xBDEE 8
+D 0xBE0E 0xBE2E especie_9_5 Tambien especie_10_5, especie_11_5
+F 0xBE0E 8
+D 0xBE2E 0xBE4E especie_9_1 Tambien especie_10_1, especie_11_1
+F 0xBE2E 8
+D 0xBE4E 0xBE6E especie_9_4 Tambien especie_10_4, especie_11_4
+F 0xBE4E 8
+D 0xBE6E 0xBE8E especie_12_0 Tambien especie_13_0, especie_14_0
+F 0xBE6E 8
+D 0xBE8E 0xBEAE especie_12_3 Tambien especie_13_3, especie_14_3
+F 0xBE8E 8
+D 0xBEAE 0xBECE especie_12_1 Tambien especie_13_1, especie_14_1
+F 0xBEAE 8
+D 0xBECE 0xBEEE especie_12_4 Tambien especie_13_4, especie_14_4
+F 0xBECE 8
+D 0xBEEE 0xBF0E especie_12_2 Tambien especie_13_2, especie_14_2
+F 0xBEEE 8
+D 0xBF0E 0xBF2E especie_12_5 Tambien especie_13_5, especie_14_5
+F 0xBF0E 8
+D 0xBF2E 0xBF6E resplandor_dibujo 
+F 0xBF2E 8
+B 0xBF6E ===== BIBLIOTECA DEL COMPILADOR =====
+L 0xBF6E compara_con_signo HL contra DE, con signo: acarreo si HL es menor
+C 0xBF6F si son del mismo signo
+L 0xBF76 mismo_signo
+L 0xBF7C parte_por_potencia A entre dos, B veces
+L 0xBF7D otra_mitad
+C 0xBF81 y otra vuelta
+L 0xBF84 corre_hl HL entre dos, B veces
+L 0xBF85 otra_mitad_de_hl
+C 0xBF8E y otra vuelta
+L 0xBF91 por_potencia A por dos, B veces
+L 0xBF92 otro_doble
+C 0xBF95 y otra vuelta
+L 0xBF98 divide_8 A entre B: el cociente en A y el resto en B
+C 0xBF9B ocho bits
+L 0xBF9D otro_bit_de_8
+L 0xBFA6 cabe_en_8
+L 0xBFA9 cuenta_de_8
+L 0xBFB0 divide_con_signo HL entre DE, con signo; el resto en DE
+C 0xBFB3 el signo del cociente
+C 0xBFB5 los dos, en positivo
+C 0xBFBD sin signo
+C 0xBFC1 y se pone el signo
+L 0xBFCB valor_absoluto
+L 0xBFCE cambia_el_signo
+L 0xBFD6 divide_16 HL entre DE sin signo: el cociente en HL y el resto en DE
+C 0xBFDB dieciseis bits
+L 0xBFDD otro_bit_de_16
+C 0xBFE9 la resta de 16 bits, para comparar
+L 0xBFEF cabe_en_16
+L 0xBFF6 cuenta_de_16
+D 0xBFFC 0xC000 relleno Ceros hasta el final
+F 0xBFFC 4
